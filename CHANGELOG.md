@@ -5,6 +5,21 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.2]
+
+### Changed
+
+- Opening has focus variants. `l` opens an item in the current tab and focuses the page; `o` opens it but keeps focus
+  on romeli; `Enter` opens it, focuses the page and closes romeli. `O` opens new tabs and keeps focus on romeli;
+  `Shift+Enter` opens them, focuses the first and closes romeli. They're the actions `enter`, `open`, `openClose`,
+  `openNew` and `openNewClose`. `Enter` and `Shift+Enter` used to be bound to `open` and `openNew`, so a custom keymap
+  that rebound those keeps working but `Enter` is now its own action.
+
+### Fixed
+
+- Opening a link when romeli is the only window left (no normal browser window) now opens a new window. Before, the tab
+  was created inside romeli's own popup.
+
 ## [0.4.1] - 2026-11-04
 
 ### Added
