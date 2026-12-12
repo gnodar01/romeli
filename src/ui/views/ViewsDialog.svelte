@@ -32,7 +32,8 @@
   function exec(action: Action) {
     if (nav.exec(action, { overlays, pageRows: pageRows(), onMiss: (q) => flash.say(`no match for "${q}"`, 'warn') })) return;
     switch (action) {
-      case 'open': {
+      case 'open':
+      case 'openClose': {
         const ids = nav.targetKeys();
         if (ids.length) onOpen(ids);
         return;

@@ -115,9 +115,11 @@ const ext = {
   },
   storage: { sync: kv('sync'), local: localArea, session: kv('session'), onChanged: storageChanged },
   windows: {
-    getLastFocused: async () => ({ id: 1, type: 'normal', tabs: [{ id: 10, windowId: 1, active: true, url: 'about:blank' }] }),
+    getLastFocused: async () =>
+      (globalThis as any).__noWindows ? { id: 99, type: 'popup' } : { id: 1, type: 'normal', tabs: [{ id: 10, windowId: 1, active: true, url: 'about:blank' }] },
     getAll: async () => [],
-    update: async () => ({}),
+    update: async (id: number, p: unknown) => calls.push(['windows.update', id, p]),
+    create: async (p: unknown) => calls.push(['windows.create', p]),
   },
   tabs: {
     update: async (id: number, p: unknown) => calls.push(['tabs.update', id, p]),

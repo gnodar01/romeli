@@ -11,6 +11,8 @@
     loadSettings,
     onExternalChange,
     openUrl,
+    openUrls,
+    type OpenOpts,
     saveSettings,
     type Favicons,
     type Settings,
@@ -316,9 +318,10 @@
     }
   }
 
-  async function openItems(urls: string[], where: 'current' | 'new' | 'background') {
+  async function openItems(urls: string[], opts: OpenOpts & { close?: boolean }) {
     if (urls.length > 10 && !(await overlays.confirm('Open tabs', [`Open ${urls.length} tabs?`]))) return;
-    for (const u of urls) await openUrl(u, urls.length > 1 ? 'background' : where);
+    await openUrls(urls, opts);
+    if (opts.close) window.close();
   }
 
   // ------------------------------------------------------------------ actions
@@ -541,7 +544,7 @@
 
   async function exec(action: Action) {
     if (tab.view && MUTATING.has(action)) return say('views are read-only · g. goes to the item in a normal tab', 'warn');
-    if (!MOTIONS.has(action) && nav.visual && !['visual', 'visualUnset', 'escape', 'yank', 'cut', 'delete', 'deleteAll', 'openNew', 'open'].includes(action)) {
+    if (!MOTIONS.has(action) && nav.visual && !['visual', 'visualUnset', 'escape', 'yank', 'cut', 'delete', 'deleteAll', 'open', 'openClose', 'openNew', 'openNewClose'].includes(action)) {
       nav.commitVisual();
     }
     if (nav.exec(action, { overlays, pageRows: pageRows(), onMiss: (q) => say(`no match for "${q}"`, 'warn') })) return;
@@ -553,7 +556,7 @@
         return;
       case 'enter':
         if (e?.kind === 'tag') return go(e.tag.path);
-        if (e?.kind === 'item') return openItems([e.copy.url], 'current');
+        if (e?.kind === 'item') return openItems([e.copy.url], { where: 'current', focus: true });
         return;
       case 'back': {
         const p = tab.history.pop();
@@ -589,19 +592,23 @@
       }
 
       case 'open':
-      case 'openNew': {
-        const where = action === 'open' ? 'current' : 'new';
+      case 'openClose':
+      case 'openNew':
+      case 'openNewClose': {
+        const inNew = action === 'openNew' || action === 'openNewClose';
+        const close = action === 'openClose' || action === 'openNewClose';
+        const focus = close;
         const sel = itemRefs(targets());
         if (nav.selectedCount) {
           nav.clearSelection();
-          return openItems([...new Set(sel.map((r) => r.url))], 'background');
+          return openItems([...new Set(sel.map((r) => r.url))], { where: 'new', focus, close });
         }
-        if (e?.kind === 'item') return openItems([e.copy.url], where);
+        if (e?.kind === 'item') return openItems([e.copy.url], { where: inNew ? 'new' : 'current', focus, close });
         if (e?.kind === 'tag') {
-          if (action === 'open') return go(e.tag.path);
+          if (!inNew) return go(e.tag.path);
           const urls = e.tag.copies.map((c) => c.url);
           if (!urls.length) return say('no items directly in this tag', 'warn');
-          return openItems(urls, 'background');
+          return openItems(urls, { where: 'new', focus, close });
         }
         return;
       }

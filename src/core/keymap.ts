@@ -7,7 +7,7 @@ export const ACTIONS = {
   up: 'Move cursor up',
   down: 'Move cursor down',
   parent: 'Go to parent tag (view editor: back to the list)',
-  enter: 'Enter tag / open item (view editor: edit the expression)',
+  enter: 'Enter tag / open item and focus it (view editor: edit the expression)',
   top: 'Go to top',
   bottom: 'Go to bottom',
   halfUp: 'Half page up',
@@ -22,8 +22,10 @@ export const ACTIONS = {
   prevTagLocation: "Go to the item's previous tag",
   nextTagLocation: "Go to the item's next tag",
   // opening
-  open: 'Open in current tab (on a tag: enter; views dialog: open as tabs)',
-  openNew: 'Open in new tab (on a tag: open all items)',
+  open: 'Open in current tab, stay in romeli (on a tag: enter; views dialog: open as tabs)',
+  openClose: 'Open in current tab, focus it and close romeli (on a tag: enter; views dialog: open as tabs)',
+  openNew: 'Open in new tab, stay in romeli (on a tag: open all items)',
+  openNewClose: 'Open in new tab, focus it and close romeli (on a tag: open all items)',
   // selection
   toggleSelect: 'Toggle selection and move down',
   visual: 'Visual mode (select range)',
@@ -105,7 +107,7 @@ export const describeAction = (a: Action, browser: string): string => ACTIONS[a]
 /** Sections for the help pane, in display order. */
 export const ACTION_GROUPS: [string, Action[]][] = [
   ['navigation', ['up', 'down', 'parent', 'enter', 'top', 'bottom', 'halfUp', 'halfDown', 'pageUp', 'pageDown', 'back', 'forward', 'goRoot', 'goToolbar', 'goMenu', 'prevTagLocation', 'nextTagLocation']],
-  ['open', ['open', 'openNew']],
+  ['open', ['open', 'openClose', 'openNew', 'openNewClose']],
   ['selection', ['toggleSelect', 'visual', 'visualUnset', 'selectAll', 'invertSelection']],
   ['yank & paste', ['yank', 'cut', 'paste', 'pasteInto', 'cancelYank']],
   ['edit', ['delete', 'deleteAll', 'create', 'rename', 'editTags', 'undo', 'redo']],
@@ -148,7 +150,7 @@ const SCREEN_ACTIONS: Record<Screen, ReadonlySet<Action>> = (() => {
   return {
     main: new Set(main),
     viewTab: new Set([...main, 'goPrimary']),
-    dialog: new Set([...LIST, 'open']),
+    dialog: new Set([...LIST, 'open', 'openClose']),
     editorList: new Set([...LIST, ...EDIT, 'enter']),
     editorExpr: new Set([...LIST, ...EDIT, 'parent', ...EDITOR_ONLY]),
     input: new Set(INPUT),
@@ -180,8 +182,10 @@ export const DEFAULT_BINDINGS: Bindings = {
   goMenu: ['gm'],
   prevTagLocation: ['g['],
   nextTagLocation: ['g]'],
-  open: ['o', '<Enter>'],
-  openNew: ['O', '<S-Enter>'],
+  open: ['o'],
+  openClose: ['<Enter>'],
+  openNew: ['O'],
+  openNewClose: ['<S-Enter>'],
   toggleSelect: ['<Space>'],
   visual: ['v'],
   visualUnset: ['V'],

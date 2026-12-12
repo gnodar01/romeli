@@ -217,12 +217,31 @@ export async function activeNormalTab(): Promise<browser.tabs.Tab | undefined> {
   return pickWindow(last, all, recent ?? [])?.tabs?.find((t) => t.active);
 }
 
-export async function openUrl(url: string, where: 'current' | 'new' | 'background') {
-  const tab = await activeNormalTab();
-  if (where === 'current' && tab?.id !== undefined) {
-    await ext.tabs.update(tab.id, { url });
-    if (tab.windowId !== undefined) await ext.windows.update(tab.windowId, { focused: true });
-  } else {
-    await ext.tabs.create({ url, windowId: tab?.windowId, active: where === 'new' });
-  }
+export interface OpenOpts {
+  /** One URL: replace the current tab or add a new one. Several URLs always open as new tabs. */
+  where: 'current' | 'new';
+  /** Bring the page to the front: focus its window and make the (first) tab active. Else romeli keeps focus. */
+  focus: boolean;
 }
+
+/**
+ * Open URLs in the most recently focused normal window. With no normal window at all (only romeli's popup
+ * is left) a new window is created, since a tab created without a window id would land in romeli's own popup.
+ */
+export async function openUrls(urls: string[], { where, focus }: OpenOpts) {
+  if (!urls.length) return;
+  const tab = await activeNormalTab();
+  if (tab?.windowId === undefined) {
+    await ext.windows.create({ url: urls, focused: focus });
+    return;
+  }
+  if (urls.length === 1 && where === 'current' && tab.id !== undefined) {
+    await ext.tabs.update(tab.id, { url: urls[0] });
+  } else {
+    for (const [i, url] of urls.entries()) await ext.tabs.create({ url, windowId: tab.windowId, active: focus && i === 0 });
+  }
+  if (focus) await ext.windows.update(tab.windowId, { focused: true });
+}
+
+/** Open one URL and focus it (the search prompt's Shift+Enter). */
+export const openUrl = (url: string, where: 'current' | 'new') => openUrls([url], { where, focus: true });

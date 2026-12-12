@@ -63,13 +63,15 @@ doesn't let extensions change their own shortcuts: use `chrome://extensions/shor
 
 | Keys | Action |
 |---|---|
-| `h j k l`, arrows | parent / down / up / enter tag or open item |
+| `h j k l`, arrows | parent / down / up / enter tag or open item (an item opens in the current tab and the page gets focus) |
 | `gg` `G` `C-u` `C-d` `C-b` `C-f` | top / bottom / half page / page |
 | `H` `L` | back / forward in history |
 | `gh` `gb` `gm` | top level / `toolbar/` / `menu/` (Firefox only) |
 | `g[` `g]` | on an item: go to its previous / next tag (wraps around) |
-| `o` / `Enter` | open in current tab (on a tag: enter) |
-| `O` | open in new tab (on a tag: open all its items) |
+| `o` | open in current tab, keep focus on romeli (on a tag: enter) |
+| `Enter` | open in current tab, focus it and close romeli (on a tag: enter) |
+| `O` | open in new tab, keep focus on romeli (on a tag: open all its items) |
+| `Shift+Enter` | open in new tab, focus it and close romeli (on a tag: open all its items) |
 | `Space` `v` `V` `C-a` `C-i` | toggle select / visual / visual-unset / select all / invert |
 | `y` then `p` | add the current tag to the yanked items (on tags: copy the subtree) |
 | `x` then `p` | move: replace the tag the item was cut from (on tags: move the folder) |
