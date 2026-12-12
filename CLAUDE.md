@@ -14,7 +14,7 @@ npm run check      # svelte-check (must stay at 0 errors / 0 warnings)
 npm run check:dist # each dist/ has only its own browser's code; manifest files exist
 npm run lint:ext   # web-ext lint --self-hosted dist/firefox (allows update_url); expected: 0 errors, 2 benign warnings (Android min version, Svelte innerHTML)
 npm start          # web-ext run: temporary install in a fresh Firefox profile (opens a real window)
-npm run start:chrome    # same for Chrome: your installed Chrome, fresh temporary profile (needs build:chrome first)
+npm run start:chrome    # same for Chrome: Chrome for Testing (scripts/start-chrome.mjs), fresh temporary profile (needs build:chrome first)
 npm run harness    # Firefox-shaped mock UI at localhost:5199/harness/{browser,create,options}.html
 npm run harness:chrome  # Chrome-shaped mock UI (API exposed as `chrome`) at localhost:5198
 npm run e2e [outdir]    # drive*.mjs against both harnesses (starts them if needed); screenshots in <outdir>/<target>/
@@ -27,7 +27,7 @@ then read the screenshots. A single script runs with `TARGET=chrome node harness
 be up). Put scratch output in the session scratchpad. Extend the drive scripts when you add behavior; use
 `checker()` from `harness/lib.mjs` for assertions that should fail the run. Stop any harness you started yourself
 (`pkill -f "vite --config harness/vite.config.ts"`). Chrome for Testing comes from
-`npx @puppeteer/browsers install chrome@stable` (found in `~/.cache/puppeteer`, or set `CHROME`).
+`npx @puppeteer/browsers install chrome@stable --path ~/.cache/puppeteer` (found in `~/.cache/puppeteer`, or set `CHROME`).
 
 For refactors that should not change the look, capture the drive screenshots before and after and diff them with
 ImageMagick: `compare -metric AE before.png after.png /dev/null` prints 0 when they're pixel-identical.

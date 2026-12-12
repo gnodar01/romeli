@@ -13,7 +13,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "check:dist": "node scripts/check-dist.mjs",
     "start": "web-ext run --source-dir dist/firefox",
-    "start:chrome": "web-ext run -t chromium --source-dir dist/chrome",
+    "start:chrome": "node scripts/start-chrome.mjs",
     "lint:ext": "web-ext lint --self-hosted --source-dir dist/firefox",
     "package:firefox": "npm run build:firefox && web-ext build --source-dir dist/firefox --artifacts-dir artifacts --overwrite-dest",
     "package:chrome": "npm run build:chrome && node scripts/zip-chrome.mjs",

@@ -143,7 +143,7 @@ live to every open romeli window.
 npm install
 npm run build        # → dist/firefox and dist/chrome (build:firefox / build:chrome for one)
 npm start            # web-ext run (temporary install in a fresh Firefox profile)
-npm run start:chrome # the same in Chrome (fresh temporary profile; run build:chrome first)
+npm run start:chrome # the same in Chrome for Testing (fresh temporary profile; run build:chrome first)
 npm test             # vitest: tag semantics on Firefox- and Chrome-shaped trees, ordering, ops + undo, fuzzy/completion
 npm run check        # svelte-check (TypeScript)
 npm run package:chrome  # Chrome zip into artifacts/ (Load unpacked / Web Store)
@@ -170,7 +170,7 @@ with a mocked `browser` API and a seeded tree (`npm run harness:chrome`: Chrome-
 `npm run e2e [outdir]` drives both in headless Firefox / Chrome for Testing via puppeteer (`harness/drive*.mjs`),
 starting the harness servers if needed. `npm run e2e:chrome-real` loads `dist/chrome` into Chrome for Testing and
 drives the real extension on real bookmarks (`harness/real-chrome.mjs`); install the browser once with
-`npx @puppeteer/browsers install chrome@stable`.
+`npx @puppeteer/browsers install chrome@stable --path ~/.cache/puppeteer`.
 
 ## Notes
 
