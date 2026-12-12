@@ -5,12 +5,16 @@
 // to main is what ships the update to friends.
 // Re-running resumes: an already signed .xpi skips verify and sign (AMO never signs a version twice), and an
 // unpushed "[release] <version>" commit goes straight to the y/N.
-// Usage: npm run release
+// Usage: npm run release          (full)
+//        npm run release:fast     (--skip-verify: build dist/firefox but skip `npm run verify`; only for a HEAD you
+//                                  already verified)
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import * as changelog from './changelog.mjs';
 import { REPO, releaseFirefox, signedXpis } from './release-firefox.mjs';
+
+const skipVerify = process.argv.includes('--skip-verify');
 
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', ...opts }).trim();
 const sh = (cmd, args) => execFileSync(cmd, args, { stdio: 'inherit' });
@@ -91,10 +95,16 @@ if (signed.length === 1) {
     if (!(await ask(`Release it with the tag on ${head.slice(0, 7)} anyway? (otherwise: npm run bump and start over)`))) process.exit(1);
   }
 } else {
-  step('npm run verify');
-  sh('npm', ['run', 'verify']);
+  if (skipVerify) {
+    step('--skip-verify: build only (npm run verify NOT run)');
+    sh('npm', ['run', 'build:firefox']);
+  } else {
+    step('npm run verify');
+    sh('npm', ['run', 'verify']);
+  }
   step('sign on AMO (unlisted)');
   // verify just built dist/firefox from HEAD and linted it.
+  mkdirSync('artifacts', { recursive: true });
   writeFileSync(signedFrom, head + '\n');
   sh('node', ['node_modules/web-ext/bin/web-ext.js', 'sign', '--source-dir', 'dist/firefox', '--artifacts-dir', 'artifacts', '--channel', 'unlisted']);
   if (signedXpis(version).length !== 1) die('web-ext sign produced no .xpi. If it timed out, download it from Developer Hub → Manage Status & Versions into artifacts/ and re-run');

@@ -187,6 +187,7 @@ ImageMagick: `compare -metric AE before.png after.png /dev/null` prints 0 when t
    - **y/N**, then it publishes the draft (GitHub creates the tag on `HEAD~1`) and pushes.
 
    Re-running it resumes: a signed `.xpi` skips verify and sign, and an unpushed release commit goes to the y/N.
+   `npm run release:fast` skips `verify` (it still builds `dist/firefox`); use it only for a `HEAD` that already passed.
    `sign`, `release:firefox` and `package:chrome` still work alone. `package:firefox` (unsigned zip) is only for a
    future listed AMO submission.
 4. Firefox installs get updates by polling `updates.json` on `main` through the manifest's `update_url`
