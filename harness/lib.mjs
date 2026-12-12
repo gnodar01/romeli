@@ -26,11 +26,20 @@ export function chromePath() {
   throw new Error('Chrome for Testing not found: run `npx @puppeteer/browsers install chrome@stable` or set CHROME');
 }
 
+/** $FIREFOX, else Firefox in /Applications or ~/Applications. */
+export function firefoxPath() {
+  if (process.env.FIREFOX) return process.env.FIREFOX;
+  const exe = 'Firefox.app/Contents/MacOS/firefox';
+  const found = ['/Applications', join(homedir(), 'Applications')].map((d) => join(d, exe)).find((p) => existsSync(p));
+  if (!found) throw new Error('Firefox not found in /Applications or ~/Applications: set FIREFOX to its binary');
+  return found;
+}
+
 export function launch(options = {}) {
   if (TARGET === 'chrome') return puppeteer.launch({ browser: 'chrome', executablePath: chromePath(), headless: true, ...options });
   return puppeteer.launch({
     browser: 'firefox',
-    executablePath: process.env.FIREFOX ?? '/Applications/Firefox.app/Contents/MacOS/firefox',
+    executablePath: firefoxPath(),
     headless: true,
     ...options,
   });
