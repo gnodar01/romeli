@@ -223,6 +223,8 @@ export interface OpenOpts {
   where: 'current' | 'new';
   /** Bring the page to the front: focus its window and make the (first) tab active. Else romeli keeps focus. */
   focus: boolean;
+  /** Open in a new window instead of a tab of the current one. */
+  newWindow?: boolean;
   /** Put the new tabs in this tab group (of the target window), or in a new one. Implies a new tab. */
   group?: GroupTarget;
   /** Open in this container (a cookieStoreId, Firefox only). Implies a new tab. */
@@ -249,7 +251,7 @@ export async function openUrls(urls: string[], opts: OpenOpts): Promise<string[]
   const tab = await activeNormalTab();
   let windowId = tab?.windowId;
   const tabIds: number[] = [];
-  const created = windowId === undefined;
+  const created = windowId === undefined || !!opts.newWindow;
   if (created) {
     const win = await ext.windows.create({ url: urls, focused: focus, ...(container ? { cookieStoreId: container } : {}) } as browser.windows._CreateCreateData);
     windowId = win?.id;

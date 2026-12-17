@@ -19,7 +19,6 @@
     type Settings,
     type SortKey,
   } from '../../adapter/browser';
-  import { groupLabel } from '../../adapter/openTarget';
   import { platform } from '../../platform';
   import { ext } from '../../platform/ext';
   import { fuzzyFilter } from '../../core/fuzzy';
@@ -326,54 +325,14 @@
     if (opts.close) window.close();
   }
 
-  /** A one-of-many picker: resolves with the chosen value, or null when cancelled. */
-  function pickOne<T>(title: string, rows: { label: string; sub?: string; value: T }[]): Promise<T | null> {
-    return new Promise((resolve) =>
-      overlays.picker({
-        title,
-        placeholder: 'filter',
-        search: (q) =>
-          fuzzyFilter(q, rows, (r) => r.label).map(({ value: r, match }) => ({
-            key: String(rows.indexOf(r)),
-            label: r.label,
-            positions: match.positions,
-            sub: r.sub,
-            value: { go: () => resolve(r.value) },
-          })),
-        onCancel: () => resolve(null),
-      }),
-    );
-  }
-
   /**
-   * `O`: where to open, as up to two pickers (tab group, then container where the browser has them). Each starts
-   * with "none", so Enter, Enter is a plain new tab. `name` prefills a new group's name. Null when cancelled.
+   * `O`: the "open in…" menu. `name` prefills a new group's name. Null when cancelled; `focus` is Shift+Enter
+   * (focus the page and close romeli).
    */
-  async function chooseTarget(name: string): Promise<Pick<OpenOpts, 'group' | 'container'> | null> {
-    const out: Pick<OpenOpts, 'group' | 'container'> = {};
-    type G = 'none' | 'new' | { id: number; title?: string };
+  async function chooseTarget(urls: number, name: string) {
     const groups = await listTabGroups();
-    const g = await pickOne<G>('Open in tab group', [
-      { label: 'no group', value: 'none' },
-      ...groups.map((x) => ({ label: groupLabel(x), sub: x.color, value: { id: x.id, title: x.title } })),
-      { label: 'new group…', value: 'new' },
-    ]);
-    if (g === null) return null;
-    if (g === 'new') {
-      const title = (await overlays.prompt('New tab group name', name))?.trim();
-      if (!title) return null;
-      out.group = { create: title };
-    } else if (g !== 'none') out.group = g;
     const containers = (await platform.containers?.list()) ?? [];
-    if (containers.length) {
-      const c = await pickOne<string | null>('Open in container', [
-        { label: 'no container', value: '' },
-        ...containers.map((x) => ({ label: x.name, sub: x.color, value: x.id })),
-      ]);
-      if (c === null) return null;
-      if (c) out.container = c;
-    }
-    return out;
+    return overlays.openMenu({ items: urls, groups, containers, name });
   }
 
   // ------------------------------------------------------------------ actions
@@ -652,11 +611,15 @@
         const close = action === 'openClose' || action === 'openNewClose';
         const focus = close;
         const sel = itemRefs(targets());
-        const pickTarget = action === 'openIn';
-        /** `openIn` asks where first; cancelling the picker opens nothing. */
+        /** `openIn` asks where first (one menu); cancelling opens nothing. */
         const open = async (urls: string[], where: 'current' | 'new', name = '') => {
-          const target = pickTarget ? await chooseTarget(name) : {};
-          if (target) await openItems(urls, { where, focus, close, ...target });
+          if (action !== 'openIn') return openItems(urls, { where, focus, close });
+          const c = await chooseTarget(urls.length, name);
+          if (!c) return;
+          if (c.note) say(c.note, 'warn');
+          const { note: _, focus: f, ...opts } = c;
+          // one item defaults to a new tab; the menu's "current tab" is the only way to replace the page
+          await openItems(urls, { ...opts, focus: f, close: f });
         };
         if (nav.selectedCount) {
           nav.clearSelection();

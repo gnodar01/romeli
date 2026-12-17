@@ -14,6 +14,7 @@ export type GroupTarget = { id: number; title?: string } | { create: string };
 
 export interface TargetOpts {
   where: 'current' | 'new';
+  newWindow?: boolean;
   group?: GroupTarget;
   /** A cookieStoreId (Firefox containers). */
   container?: string;
