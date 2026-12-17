@@ -5,6 +5,24 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - unreleased
+
+### Added
+
+- `O` is now "open in…": it asks for a tab group (an existing group in the window, or a new one by name; a tag's name is
+  prefilled) and, in Firefox, a container, then opens the item (or the selection, or a tag's items) in a new tab there.
+  Both pickers start with "none", so `O` `Enter` `Enter` is a plain new tab. A container or a group always means a new
+  tab, and they can be combined. Containers are Firefox only, and existing ones only.
+
+### Changed
+
+- `O` used to open a plain new tab and keep focus on romeli. That's now the `openNew` action, unbound by default
+  (`Shift+Enter`, `openNewClose`, is unchanged). If you had rebound `openNew` yourself, your binding still works.
+- New permissions: `tabGroups` (Chrome and Firefox: list and name groups; Firefox doesn't show it in its prompt), plus
+  `contextualIdentities` and `cookies` in Firefox (list containers, open tabs in one). Firefox asks to approve them on
+  update, and Chrome testers have to reload the new zip. Note that Firefox turns its containers feature on when an
+  extension with `contextualIdentities` is installed.
+
 ## [0.4.2] - 2026-12-12
 
 ### Changed

@@ -44,7 +44,7 @@ describe('manifests', () => {
           data_collection_permissions: { required: ['none'] },
         },
       },
-      permissions: ['bookmarks', 'storage', 'tabs', 'clipboardWrite'],
+      permissions: ['bookmarks', 'storage', 'tabs', 'clipboardWrite', 'tabGroups', 'contextualIdentities', 'cookies'],
       background: { scripts: ['background.js'], type: 'module' },
       action: { default_title: 'romeli', default_icon: 'icons/romeli.svg' },
       icons: { '48': 'icons/romeli.svg', '96': 'icons/romeli.svg' },
@@ -65,7 +65,7 @@ describe('manifests', () => {
   it('chrome uses a service worker, PNG icons, activeTab + favicon, and no Firefox keys', () => {
     const m = manifest('chrome');
     expect(m.background).toEqual({ service_worker: 'background.js', type: 'module' });
-    expect(m.permissions).toEqual(['bookmarks', 'storage', 'activeTab', 'favicon', 'clipboardWrite']);
+    expect(m.permissions).toEqual(['bookmarks', 'storage', 'activeTab', 'favicon', 'clipboardWrite', 'tabGroups']);
     expect(m.browser_specific_settings).toBeUndefined();
     expect(m.minimum_chrome_version).toBe('134');
     expect(m.commands).toEqual(manifest('firefox').commands);
