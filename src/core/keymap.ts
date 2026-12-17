@@ -24,7 +24,8 @@ export const ACTIONS = {
   // opening
   open: 'Open in current tab, stay in romeli (on a tag: enter; views dialog: open as tabs)',
   openClose: 'Open in current tab, focus it and close romeli (on a tag: enter; views dialog: open as tabs)',
-  openNew: 'Open in new tab, stay in romeli (on a tag: open all items)',
+  openNew: 'Open in new tab, stay in romeli (on a tag: open all items; unbound by default)',
+  openIn: 'Open in a new tab, picking a tab group and, in Firefox, a container; stay in romeli (on a tag: open all items)',
   openNewClose: 'Open in new tab, focus it and close romeli (on a tag: open all items)',
   // selection
   toggleSelect: 'Toggle selection and move down',
@@ -107,7 +108,7 @@ export const describeAction = (a: Action, browser: string): string => ACTIONS[a]
 /** Sections for the help pane, in display order. */
 export const ACTION_GROUPS: [string, Action[]][] = [
   ['navigation', ['up', 'down', 'parent', 'enter', 'top', 'bottom', 'halfUp', 'halfDown', 'pageUp', 'pageDown', 'back', 'forward', 'goRoot', 'goToolbar', 'goMenu', 'prevTagLocation', 'nextTagLocation']],
-  ['open', ['open', 'openClose', 'openNew', 'openNewClose']],
+  ['open', ['open', 'openClose', 'openNew', 'openNewClose', 'openIn']],
   ['selection', ['toggleSelect', 'visual', 'visualUnset', 'selectAll', 'invertSelection']],
   ['yank & paste', ['yank', 'cut', 'paste', 'pasteInto', 'cancelYank']],
   ['edit', ['delete', 'deleteAll', 'create', 'rename', 'editTags', 'undo', 'redo']],
@@ -184,7 +185,8 @@ export const DEFAULT_BINDINGS: Bindings = {
   nextTagLocation: ['g]'],
   open: ['o'],
   openClose: ['<Enter>'],
-  openNew: ['O'],
+  openNew: [],
+  openIn: ['O'],
   openNewClose: ['<S-Enter>'],
   toggleSelect: ['<Space>'],
   visual: ['v'],

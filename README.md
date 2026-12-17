@@ -70,8 +70,9 @@ doesn't let extensions change their own shortcuts: use `chrome://extensions/shor
 | `g[` `g]` | on an item: go to its previous / next tag (wraps around) |
 | `o` | open in current tab, keep focus on romeli (on a tag: enter) |
 | `Enter` | open in current tab, focus it and close romeli (on a tag: enter) |
-| `O` | open in new tab, keep focus on romeli (on a tag: open all its items) |
+| `O` | open in a new tab, keep focus on romeli (on a tag: open all its items), after choosing a tab group (an existing one in that window, or `new group…`; a tag's name is prefilled) and, in Firefox, a container. Both pickers start with *none*, so `O` `Enter` `Enter` is a plain new tab. `Esc` cancels. |
 | `Shift+Enter` | open in new tab, focus it and close romeli (on a tag: open all its items) |
+| *(unbound)* | `openNew`: open in new tab, keep focus on romeli, no pickers (what `O` did before 0.5.0; bind it in settings) |
 | `Space` `v` `V` `C-a` `C-i` | toggle select / visual / visual-unset / select all / invert |
 | `y` then `p` | add the current tag to the yanked items (on tags: copy the subtree) |
 | `x` then `p` | move: replace the tag the item was cut from (on tags: move the folder) |

@@ -6,6 +6,7 @@ import { mergeBindings, type Bindings } from '../core/keymap';
 import { sanitizeTheme, themeCss, type Theme } from '../core/theme';
 import { ext } from '../platform/ext';
 import { platform } from '../platform';
+import { effectiveWhere, planGroup, type GroupInfo, type GroupTarget } from './openTarget';
 import { pickWindow, pushRecent } from './windows';
 
 export const bookmarksApi: BookmarksApi = {
@@ -222,25 +223,67 @@ export interface OpenOpts {
   where: 'current' | 'new';
   /** Bring the page to the front: focus its window and make the (first) tab active. Else romeli keeps focus. */
   focus: boolean;
+  /** Put the new tabs in this tab group (of the target window), or in a new one. Implies a new tab. */
+  group?: GroupTarget;
+  /** Open in this container (a cookieStoreId, Firefox only). Implies a new tab. */
+  container?: string;
+}
+
+/** The groups of the window opens go to, for the picker. Empty where the API is missing. */
+export async function listTabGroups(inWindow?: number): Promise<GroupInfo[]> {
+  const windowId = inWindow ?? (await activeNormalTab().catch(() => undefined))?.windowId;
+  if (windowId === undefined) return [];
+  const groups = await ext.tabGroups?.query({ windowId }).catch(() => []);
+  return (groups ?? []).map((g) => ({ id: g.id, title: g.title, color: g.color }));
 }
 
 /**
  * Open URLs in the most recently focused normal window. With no normal window at all (only romeli's popup
  * is left) a new window is created, since a tab created without a window id would land in romeli's own popup.
+ * Returns warnings for whatever couldn't be honored (a container or group that went away); the pages still open.
  */
-export async function openUrls(urls: string[], { where, focus }: OpenOpts) {
-  if (!urls.length) return;
+export async function openUrls(urls: string[], opts: OpenOpts): Promise<string[]> {
+  if (!urls.length) return [];
+  const { focus, group, container } = opts;
+  const warnings: string[] = [];
   const tab = await activeNormalTab();
-  if (tab?.windowId === undefined) {
-    await ext.windows.create({ url: urls, focused: focus });
-    return;
-  }
-  if (urls.length === 1 && where === 'current' && tab.id !== undefined) {
+  let windowId = tab?.windowId;
+  const tabIds: number[] = [];
+  const created = windowId === undefined;
+  if (created) {
+    const win = await ext.windows.create({ url: urls, focused: focus, ...(container ? { cookieStoreId: container } : {}) } as browser.windows._CreateCreateData);
+    windowId = win?.id;
+    for (const t of win?.tabs ?? []) if (t.id !== undefined) tabIds.push(t.id);
+  } else if (urls.length === 1 && effectiveWhere(opts) === 'current' && tab?.id !== undefined) {
     await ext.tabs.update(tab.id, { url: urls[0] });
   } else {
-    for (const [i, url] of urls.entries()) await ext.tabs.create({ url, windowId: tab.windowId, active: focus && i === 0 });
+    for (const [i, url] of urls.entries()) {
+      const props = { url, windowId, active: focus && i === 0 };
+      let made: browser.tabs.Tab | undefined;
+      if (container) {
+        // e.g. a private window, or the container was deleted meanwhile
+        made = await ext.tabs.create({ ...props, cookieStoreId: container }).catch(() => undefined);
+        if (!made && i === 0) warnings.push("couldn't open in that container; opened without it");
+      }
+      made ??= await ext.tabs.create(props);
+      if (made?.id !== undefined) tabIds.push(made.id);
+    }
   }
-  if (focus) await ext.windows.update(tab.windowId, { focused: true });
+  if (group && windowId !== undefined && tabIds.length) {
+    try {
+      const plan = planGroup(group, await listTabGroups(windowId));
+      if (plan.warn) warnings.push(plan.warn);
+      if (plan.kind === 'existing') await ext.tabs.group({ tabIds, groupId: plan.id });
+      else {
+        const id = await ext.tabs.group({ tabIds, createProperties: { windowId } });
+        if (plan.title) await ext.tabGroups.update(id, { title: plan.title });
+      }
+    } catch (e) {
+      warnings.push(`couldn't group the tabs: ${(e as Error).message}`);
+    }
+  }
+  if (focus && !created && windowId !== undefined) await ext.windows.update(windowId, { focused: true });
+  return warnings;
 }
 
 /** Open one URL and focus it (the search prompt's Shift+Enter). */

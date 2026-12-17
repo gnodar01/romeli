@@ -2,6 +2,7 @@
 // Usage: node harness/drive-open.mjs <outdir>  (requires the harness)
 import { BASE, checker, launch } from './lib.mjs';
 
+const out = process.argv[2] ?? '.';
 const browser = await launch();
 const { check, done } = checker();
 const page = await browser.newPage();
@@ -33,9 +34,47 @@ check(JSON.stringify(names(c)) === '["tabs.update","windows.update"]', `l: open 
 await press('o');
 c = await calls();
 check(JSON.stringify(names(c)) === '["tabs.update"]', `o: open in the current tab, keep focus on romeli: ${JSON.stringify(c)}`);
+// O: the "open in…" pickers. Firefox has a second one for containers.
+const isFirefox = (process.env.TARGET ?? 'firefox') === 'firefox';
 await press('O');
+check((await page.content()).includes('Open in tab group'), 'O: opens the tab group picker');
+await page.screenshot({ path: `${out}/open-in-group.png` });
+await press('Enter'); // no group
+if (isFirefox) {
+  check((await page.content()).includes('Open in container'), 'O: then the container picker (Firefox)');
+  await press('Enter'); // no container
+}
 c = await calls();
-check(c.length === 1 && c[0][0] === 'tabs.create' && c[0][1].active === false, `O: new background tab, stay: ${JSON.stringify(c)}`);
+check(c.length === 1 && c[0][0] === 'tabs.create' && c[0][1].active === false && !c[0][1].cookieStoreId, `O Enter(Enter): plain new background tab, stay: ${JSON.stringify(c)}`);
+
+// existing group: Down moves past "no group" onto "work"
+await press('O'); await press('ArrowDown'); await press('Enter');
+if (isFirefox) await press('Enter');
+c = await calls();
+check(JSON.stringify(names(c)) === '["tabs.create","tabs.group"]' && c[1][1].groupId === 5 && c[1][1].tabIds.length === 1, `O → work: tab grouped into the existing group: ${JSON.stringify(c)}`);
+
+// new group: last row, then a name
+await press('O'); for (let i = 0; i < 3; i++) await press('ArrowDown'); await press('Enter');
+await page.keyboard.type('session'); await press('Enter');
+if (isFirefox) await press('Enter');
+c = await calls();
+check(JSON.stringify(names(c)) === '["tabs.create","tabs.group","tabGroups.update"]' && c[1][1].createProperties?.windowId === 1 && c[2][2].title === 'session', `O → new group "session": ${JSON.stringify(c)}`);
+
+// container (Firefox): no group, then Personal
+if (isFirefox) {
+  await press('O'); await press('Enter'); await press('ArrowDown'); await press('Enter');
+  c = await calls();
+  check(c.length === 1 && c[0][0] === 'tabs.create' && c[0][1].cookieStoreId === 'firefox-container-1', `O → container Personal: ${JSON.stringify(c)}`);
+} else {
+  check(true, 'chrome: no container picker');
+}
+
+// Escape cancels everything
+await press('O'); await press('Escape');
+c = await calls();
+check(c.length === 0, `O, Esc: opens nothing: ${JSON.stringify(c)}`);
+
+// openNew is unbound by default, S-Enter is as before
 await page.keyboard.down('Shift'); await press('Enter'); await page.keyboard.up('Shift');
 c = await calls();
 check(JSON.stringify(names(c)) === '["tabs.create","windows.update","window.close"]' && c[0][1].active === true, `S-Enter: new tab, focus, close romeli: ${JSON.stringify(c)}`);

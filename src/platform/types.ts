@@ -1,6 +1,14 @@
 import type { Action } from '../core/keymap';
 import type { RootResolver } from '../core/types';
 
+/** A Firefox container (contextual identity). */
+export interface Container {
+  /** The cookieStoreId to open tabs in. */
+  id: string;
+  name: string;
+  color: string;
+}
+
 export interface BrowserEvent {
   addListener(f: () => void): void;
   removeListener(f: () => void): void;
@@ -22,6 +30,8 @@ export interface Platform {
   favicon?(url: string): string;
   /** Whether the extension can change its global shortcuts itself (`commands.update`). */
   shortcuts: { editable: true } | { editable: false; settingsUrl: string };
+  /** Containers to open tabs in. Only on browsers that have them (Firefox); absent means no container step. */
+  containers?: { list(): Promise<Container[]> };
   /** Bookmark events after which the tree must be re-read. */
   bookmarkEvents(): BrowserEvent[];
   /** Browser-specific background listeners. Called once at the top level of the background script. */

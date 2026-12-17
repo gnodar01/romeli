@@ -235,6 +235,22 @@ const after = await popups();
 log('popups:', after);
 check(after.length === popupsBefore + 1 && after.every((u) => u.endsWith('/ui/browser/index.html')), 'open-browser opens exactly one popup window');
 
+// 4a. Tab groups: the calls openUrls makes (tabs.create, then tabs.group, then tabGroups.update; groups listed per window).
+const grouping = await worker.evaluate(async () => {
+  const w = await chrome.windows.create({ type: 'normal', url: 'about:blank' });
+  const t1 = await chrome.tabs.create({ url: 'about:blank', windowId: w.id, active: false });
+  const t2 = await chrome.tabs.create({ url: 'about:blank', windowId: w.id, active: false });
+  const gid = await chrome.tabs.group({ tabIds: [t1.id], createProperties: { windowId: w.id } });
+  await chrome.tabGroups.update(gid, { title: 'session' });
+  await chrome.tabs.group({ tabIds: [t2.id], groupId: gid });
+  const groups = await chrome.tabGroups.query({ windowId: w.id });
+  const tabs = await chrome.tabs.query({ windowId: w.id, groupId: gid });
+  await chrome.windows.remove(w.id);
+  return { titles: groups.map((g) => g.title), grouped: tabs.length };
+});
+log('tab groups:', grouping);
+check(JSON.stringify(grouping) === '{"titles":["session"],"grouped":2}', 'tab groups: create, title and join a group in a window');
+
 // 4b. Background: focused normal windows are tracked, popups aren't (Firefox's fallback for picking the window to open in).
 // New windows get focus; windows.update({ focused }) fires no focus event while Chrome for Testing isn't the OS's front app.
 const tracked = await worker.evaluate(async () => {

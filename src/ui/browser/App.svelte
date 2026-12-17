@@ -10,6 +10,7 @@
     loadFavicons,
     loadSettings,
     onExternalChange,
+    listTabGroups,
     openUrl,
     openUrls,
     type OpenOpts,
@@ -18,6 +19,7 @@
     type Settings,
     type SortKey,
   } from '../../adapter/browser';
+  import { groupLabel } from '../../adapter/openTarget';
   import { platform } from '../../platform';
   import { ext } from '../../platform/ext';
   import { fuzzyFilter } from '../../core/fuzzy';
@@ -320,8 +322,58 @@
 
   async function openItems(urls: string[], opts: OpenOpts & { close?: boolean }) {
     if (urls.length > 10 && !(await overlays.confirm('Open tabs', [`Open ${urls.length} tabs?`]))) return;
-    await openUrls(urls, opts);
+    for (const w of await openUrls(urls, opts)) say(w, 'warn');
     if (opts.close) window.close();
+  }
+
+  /** A one-of-many picker: resolves with the chosen value, or null when cancelled. */
+  function pickOne<T>(title: string, rows: { label: string; sub?: string; value: T }[]): Promise<T | null> {
+    return new Promise((resolve) =>
+      overlays.picker({
+        title,
+        placeholder: 'filter',
+        search: (q) =>
+          fuzzyFilter(q, rows, (r) => r.label).map(({ value: r, match }) => ({
+            key: String(rows.indexOf(r)),
+            label: r.label,
+            positions: match.positions,
+            sub: r.sub,
+            value: { go: () => resolve(r.value) },
+          })),
+        onCancel: () => resolve(null),
+      }),
+    );
+  }
+
+  /**
+   * `O`: where to open, as up to two pickers (tab group, then container where the browser has them). Each starts
+   * with "none", so Enter, Enter is a plain new tab. `name` prefills a new group's name. Null when cancelled.
+   */
+  async function chooseTarget(name: string): Promise<Pick<OpenOpts, 'group' | 'container'> | null> {
+    const out: Pick<OpenOpts, 'group' | 'container'> = {};
+    type G = 'none' | 'new' | { id: number; title?: string };
+    const groups = await listTabGroups();
+    const g = await pickOne<G>('Open in tab group', [
+      { label: 'no group', value: 'none' },
+      ...groups.map((x) => ({ label: groupLabel(x), sub: x.color, value: { id: x.id, title: x.title } })),
+      { label: 'new group…', value: 'new' },
+    ]);
+    if (g === null) return null;
+    if (g === 'new') {
+      const title = (await overlays.prompt('New tab group name', name))?.trim();
+      if (!title) return null;
+      out.group = { create: title };
+    } else if (g !== 'none') out.group = g;
+    const containers = (await platform.containers?.list()) ?? [];
+    if (containers.length) {
+      const c = await pickOne<string | null>('Open in container', [
+        { label: 'no container', value: '' },
+        ...containers.map((x) => ({ label: x.name, sub: x.color, value: x.id })),
+      ]);
+      if (c === null) return null;
+      if (c) out.container = c;
+    }
+    return out;
   }
 
   // ------------------------------------------------------------------ actions
@@ -544,7 +596,7 @@
 
   async function exec(action: Action) {
     if (tab.view && MUTATING.has(action)) return say('views are read-only · g. goes to the item in a normal tab', 'warn');
-    if (!MOTIONS.has(action) && nav.visual && !['visual', 'visualUnset', 'escape', 'yank', 'cut', 'delete', 'deleteAll', 'open', 'openClose', 'openNew', 'openNewClose'].includes(action)) {
+    if (!MOTIONS.has(action) && nav.visual && !['visual', 'visualUnset', 'escape', 'yank', 'cut', 'delete', 'deleteAll', 'open', 'openClose', 'openNew', 'openNewClose', 'openIn'].includes(action)) {
       nav.commitVisual();
     }
     if (nav.exec(action, { overlays, pageRows: pageRows(), onMiss: (q) => say(`no match for "${q}"`, 'warn') })) return;
@@ -594,21 +646,28 @@
       case 'open':
       case 'openClose':
       case 'openNew':
-      case 'openNewClose': {
-        const inNew = action === 'openNew' || action === 'openNewClose';
+      case 'openNewClose':
+      case 'openIn': {
+        const inNew = action === 'openNew' || action === 'openNewClose' || action === 'openIn';
         const close = action === 'openClose' || action === 'openNewClose';
         const focus = close;
         const sel = itemRefs(targets());
+        const pickTarget = action === 'openIn';
+        /** `openIn` asks where first; cancelling the picker opens nothing. */
+        const open = async (urls: string[], where: 'current' | 'new', name = '') => {
+          const target = pickTarget ? await chooseTarget(name) : {};
+          if (target) await openItems(urls, { where, focus, close, ...target });
+        };
         if (nav.selectedCount) {
           nav.clearSelection();
-          return openItems([...new Set(sel.map((r) => r.url))], { where: 'new', focus, close });
+          return open([...new Set(sel.map((r) => r.url))], 'new');
         }
-        if (e?.kind === 'item') return openItems([e.copy.url], { where: inNew ? 'new' : 'current', focus, close });
+        if (e?.kind === 'item') return open([e.copy.url], inNew ? 'new' : 'current');
         if (e?.kind === 'tag') {
           if (!inNew) return go(e.tag.path);
           const urls = e.tag.copies.map((c) => c.url);
           if (!urls.length) return say('no items directly in this tag', 'warn');
-          return openItems(urls, { where: 'new', focus, close });
+          return open(urls, 'new', formatPath(e.tag.path));
         }
         return;
       }

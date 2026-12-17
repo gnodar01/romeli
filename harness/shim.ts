@@ -119,12 +119,32 @@ const ext = {
       (globalThis as any).__noWindows ? { id: 99, type: 'popup' } : { id: 1, type: 'normal', tabs: [{ id: 10, windowId: 1, active: true, url: 'about:blank' }] },
     getAll: async () => [],
     update: async (id: number, p: unknown) => calls.push(['windows.update', id, p]),
-    create: async (p: unknown) => calls.push(['windows.create', p]),
+    create: async (p: unknown) => {
+      calls.push(['windows.create', p]);
+      return { id: 2, tabs: [{ id: 20 }] };
+    },
   },
   tabs: {
     update: async (id: number, p: unknown) => calls.push(['tabs.update', id, p]),
-    create: async (p: unknown) => calls.push(['tabs.create', p]),
+    create: async (p: unknown) => {
+      calls.push(['tabs.create', p]);
+      return { id: 100 + calls.length, windowId: 1 };
+    },
+    group: async (p: unknown) => {
+      calls.push(['tabs.group', p]);
+      return (p as { groupId?: number }).groupId ?? 7;
+    },
   },
+  tabGroups: {
+    query: async () => [
+      { id: 5, title: 'work', color: 'blue', windowId: 1 },
+      { id: 6, title: '', color: 'red', windowId: 1 },
+    ],
+    update: async (id: number, p: unknown) => calls.push(['tabGroups.update', id, p]),
+  },
+  ...(isChrome
+    ? {}
+    : { contextualIdentities: { query: async () => [{ cookieStoreId: 'firefox-container-1', name: 'Personal', color: 'blue' }] } }),
   commands: isChrome
     ? { getAll: async () => commands }
     : { getAll: async () => commands, update: async () => {}, reset: async () => {} },
