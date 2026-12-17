@@ -34,45 +34,73 @@ check(JSON.stringify(names(c)) === '["tabs.update","windows.update"]', `l: open 
 await press('o');
 c = await calls();
 check(JSON.stringify(names(c)) === '["tabs.update"]', `o: open in the current tab, keep focus on romeli: ${JSON.stringify(c)}`);
-// O: the "open in…" pickers. Firefox has a second one for containers.
+// O: the "open in…" menu, one flat list: [hdr, current tab, NEW TAB*, new window, hdr, no group*, work, (untitled), new group…, (Firefox: hdr, no container*, Personal)]
 const isFirefox = (process.env.TARGET ?? 'firefox') === 'firefox';
+const html = () => page.content();
+const downs = async (n) => { for (let i = 0; i < n; i++) await press('j'); };
 await press('O');
-check((await page.content()).includes('Open in tab group'), 'O: opens the tab group picker');
+check((await html()).includes('open in') && (await html()).includes('new group…'), 'O: opens the menu');
+check(isFirefox === (await html()).includes('no container'), 'O: container section only in Firefox');
+await page.screenshot({ path: `${out}/open-in-default.png` });
+await press('Enter');
+c = await calls();
+check(c.length === 1 && c[0][0] === 'tabs.create' && c[0][1].active === false && !c[0][1].cookieStoreId, `O Enter: plain new background tab, stay: ${JSON.stringify(c)}`);
+
+// current tab, chosen explicitly
+await press('O'); await press('k'); await press(' '); await press('Enter');
+c = await calls();
+check(JSON.stringify(names(c)) === '["tabs.update"]', `O → current tab: replaces the page: ${JSON.stringify(c)}`);
+
+// a group upgrades "current tab" to a new tab; an existing group is joined
+await press('O'); await press('k'); await press(' '); await downs(4); await press(' ');
 await page.screenshot({ path: `${out}/open-in-group.png` });
-await press('Enter'); // no group
-if (isFirefox) {
-  check((await page.content()).includes('Open in container'), 'O: then the container picker (Firefox)');
-  await press('Enter'); // no container
-}
+await press('Enter');
 c = await calls();
-check(c.length === 1 && c[0][0] === 'tabs.create' && c[0][1].active === false && !c[0][1].cookieStoreId, `O Enter(Enter): plain new background tab, stay: ${JSON.stringify(c)}`);
+check(JSON.stringify(names(c)) === '["tabs.create","tabs.group"]' && c[1][1].groupId === 5 && c[1][1].tabIds.length === 1, `O → work (from current tab): new tab joins the group: ${JSON.stringify(c)}`);
 
-// existing group: Down moves past "no group" onto "work"
-await press('O'); await press('ArrowDown'); await press('Enter');
-if (isFirefox) await press('Enter');
+// space on the chosen group clears it again
+await press('O'); await downs(3); await press(' '); await press(' '); await press('Enter');
 c = await calls();
-check(JSON.stringify(names(c)) === '["tabs.create","tabs.group"]' && c[1][1].groupId === 5 && c[1][1].tabIds.length === 1, `O → work: tab grouped into the existing group: ${JSON.stringify(c)}`);
+check(JSON.stringify(names(c)) === '["tabs.create"]', `O → work, Space again: no group: ${JSON.stringify(c)}`);
 
-// new group: last row, then a name
-await press('O'); for (let i = 0; i < 3; i++) await press('ArrowDown'); await press('Enter');
+// new group: Space edits the name in the row, Enter leaves the field, Enter opens
+await press('O'); await downs(5); await press(' ');
 await page.keyboard.type('session'); await press('Enter');
-if (isFirefox) await press('Enter');
+check((await html()).includes('new group: session'), 'new group: the typed name stays in the row');
+await press(' '); await page.keyboard.type('2'); await press('Escape'); // Space re-enters the field; Esc leaves it
+check((await html()).includes('new group: session2'), 'new group: Space edits again, Esc keeps the text');
+await page.screenshot({ path: `${out}/open-in-new-group.png` });
+await press('Enter');
 c = await calls();
-check(JSON.stringify(names(c)) === '["tabs.create","tabs.group","tabGroups.update"]' && c[1][1].createProperties?.windowId === 1 && c[2][2].title === 'session', `O → new group "session": ${JSON.stringify(c)}`);
+check(JSON.stringify(names(c)) === '["tabs.create","tabs.group","tabGroups.update"]' && c[1][1].createProperties?.windowId === 1 && c[2][2].title === 'session2', `O → new group "session2": ${JSON.stringify(c)}`);
 
-// container (Firefox): no group, then Personal
+// new window drops an existing group and greys existing groups out
+await press('O'); await downs(3); await press(' '); // work
+await press('k'); await press('k'); await press(' '); // back up to new window and choose it
+check(/class="[^"]*\boff\b/.test(await html()), 'new window: existing groups are greyed out');
+await press('Enter');
+c = await calls();
+check(JSON.stringify(names(c)) === '["windows.create"]' && c[0][1].focused === false, `O → new window (group dropped): ${JSON.stringify(c)}`);
+
+// container (Firefox), with a group
 if (isFirefox) {
-  await press('O'); await press('Enter'); await press('ArrowDown'); await press('Enter');
+  await press('O'); await downs(3); await press(' '); await downs(4); await press(' ');
+  await page.screenshot({ path: `${out}/open-in-container.png` });
+  await press('Enter');
   c = await calls();
-  check(c.length === 1 && c[0][0] === 'tabs.create' && c[0][1].cookieStoreId === 'firefox-container-1', `O → container Personal: ${JSON.stringify(c)}`);
-} else {
-  check(true, 'chrome: no container picker');
+  check(JSON.stringify(names(c)) === '["tabs.create","tabs.group"]' && c[0][1].cookieStoreId === 'firefox-container-1' && c[1][1].groupId === 5, `O → group work + container Personal: ${JSON.stringify(c)}`);
 }
+
+// Shift+Enter in the menu focuses the page and closes romeli
+await press('O');
+await page.keyboard.down('Shift'); await press('Enter'); await page.keyboard.up('Shift');
+c = await calls();
+check(JSON.stringify(names(c)) === '["tabs.create","windows.update","window.close"]' && c[0][1].active === true, `O, S-Enter: open, focus, close romeli: ${JSON.stringify(c)}`);
 
 // Escape cancels everything
 await press('O'); await press('Escape');
 c = await calls();
-check(c.length === 0, `O, Esc: opens nothing: ${JSON.stringify(c)}`);
+check(c.length === 0 && !(await html()).includes('new group…'), `O, Esc: opens nothing: ${JSON.stringify(c)}`);
 
 // openNew is unbound by default, S-Enter is as before
 await page.keyboard.down('Shift'); await press('Enter'); await page.keyboard.up('Shift');

@@ -9,10 +9,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- `O` is now "open in…": it asks for a tab group (an existing group in the window, or a new one by name; a tag's name is
-  prefilled) and, in Firefox, a container, then opens the item (or the selection, or a tag's items) in a new tab there.
-  Both pickers start with "none", so `O` `Enter` `Enter` is a plain new tab. A container or a group always means a new
-  tab, and they can be combined. Containers are Firefox only, and existing ones only.
+- `O` is now "open in…", one menu with up to three sections: where (current tab, new tab or new window for one item;
+  current window or new window for several), tab group (an existing one in the window, or a new one named in the row)
+  and, in Firefox, container. `j`/`k` move, `Space` chooses, `Enter` opens, `Shift+Enter` opens, focuses the page and
+  closes romeli. The defaults (new tab, no group, no container) make `O` `Enter` a plain new tab. A group or container
+  always means a tab of its own, and a group belongs to one window, so the menu adjusts the other choices instead of
+  failing. Containers are Firefox only, and existing ones only.
 
 ### Changed
 

@@ -2,6 +2,7 @@
   import type { Bindings } from '../../core/keymap';
   import Confirm from '../components/Confirm.svelte';
   import HelpPane from '../components/HelpPane.svelte';
+  import OpenMenu from '../components/OpenMenu.svelte';
   import Picker from '../components/Picker.svelte';
   import Prompt from '../components/Prompt.svelte';
   import type { Overlays } from './overlays.svelte';
@@ -33,6 +34,8 @@
       cancel?.();
     }}
   />
+{:else if o?.kind === 'openMenu'}
+  <OpenMenu items={o.items} groups={o.groups} containers={o.containers} name={o.name} {bindings} onDone={o.onDone} />
 {:else if o?.kind === 'help'}
   <HelpPane {bindings} screens={o.screens} onClose={() => overlays.close()} />
 {/if}

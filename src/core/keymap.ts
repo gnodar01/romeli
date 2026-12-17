@@ -25,7 +25,7 @@ export const ACTIONS = {
   open: 'Open in current tab, stay in romeli (on a tag: enter; views dialog: open as tabs)',
   openClose: 'Open in current tab, focus it and close romeli (on a tag: enter; views dialog: open as tabs)',
   openNew: 'Open in new tab, stay in romeli (on a tag: open all items; unbound by default)',
-  openIn: 'Open in a new tab, picking a tab group and, in Firefox, a container; stay in romeli (on a tag: open all items)',
+  openIn: 'Open in… menu: target (tab / window), tab group and, in Firefox, container (on a tag: open all items)',
   openNewClose: 'Open in new tab, focus it and close romeli (on a tag: open all items)',
   // selection
   toggleSelect: 'Toggle selection and move down',
@@ -151,7 +151,7 @@ const SCREEN_ACTIONS: Record<Screen, ReadonlySet<Action>> = (() => {
   return {
     main: new Set(main),
     viewTab: new Set([...main, 'goPrimary']),
-    dialog: new Set([...LIST, 'open', 'openClose']),
+    dialog: new Set([...LIST, 'open', 'openClose', 'openNewClose']),
     editorList: new Set([...LIST, ...EDIT, 'enter']),
     editorExpr: new Set([...LIST, ...EDIT, 'parent', ...EDITOR_ONLY]),
     input: new Set(INPUT),

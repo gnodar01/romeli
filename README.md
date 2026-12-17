@@ -59,6 +59,24 @@ doesn't let extensions change their own shortcuts: use `chrome://extensions/shor
 `Ctrl+Enter` saves, `Esc` cancels. In the tags field `Tab` accepts a completion, `↑/↓` or `C-n/C-p` cycle,
 `,` starts the next tag, `C-w` deletes back one level (`Tab` and `C-w` are remappable: *complete*, *deleteBack*). Unknown tags are offered as `+ create … [new]`.
 
+### Open in… (`O`)
+
+One flat menu, no dialog after it. `j`/`k` (or the arrows) move, `Space` chooses, `Enter` opens and keeps romeli in front,
+`Shift+Enter` opens, focuses the page and closes romeli, `Esc` cancels. The highlighted row is purple and chosen rows are
+yellow with the bar on the left, like selections in the browser.
+
+1. **Open in** (choose one): for one item *current tab* / *new tab* (the default) / *new window*; for several (a selection,
+   or a tag's items) *current window* (the default, as new tabs) / *new window*.
+2. **Tab group** (zero or one): *no group* (the default), a group that already exists in that window, or *new group…*:
+   `Space` on it types the name in the row (a tag's name is prefilled), `Enter` or `Esc` leaves the field keeping the text,
+   `Space` edits again. `Space` on a chosen group clears it. An empty name opens without a group.
+3. **Container** (Firefox only, zero or one): *no container* (the default) or one of your containers. Romeli never creates one.
+
+Choices adjust each other rather than failing: a group or container needs a tab of its own (so *current tab* becomes
+*new tab*), and a group belongs to one window (so *new window* drops an existing group and greys them out; a *new group…*
+still works). Without a normal browser window left, the pages open in a new one. The old plain "new tab, stay in
+romeli" is the `openNew` action, unbound by default.
+
 ### Browser keys (all remappable in settings)
 
 | Keys | Action |
@@ -70,7 +88,7 @@ doesn't let extensions change their own shortcuts: use `chrome://extensions/shor
 | `g[` `g]` | on an item: go to its previous / next tag (wraps around) |
 | `o` | open in current tab, keep focus on romeli (on a tag: enter) |
 | `Enter` | open in current tab, focus it and close romeli (on a tag: enter) |
-| `O` | open in a new tab, keep focus on romeli (on a tag: open all its items), after choosing a tab group (an existing one in that window, or `new group…`; a tag's name is prefilled) and, in Firefox, a container. Both pickers start with *none*, so `O` `Enter` `Enter` is a plain new tab. `Esc` cancels. |
+| `O` | the *open in…* menu (below) for the hovered item, the selection, or a tag's items |
 | `Shift+Enter` | open in new tab, focus it and close romeli (on a tag: open all its items) |
 | *(unbound)* | `openNew`: open in new tab, keep focus on romeli, no pickers (what `O` did before 0.5.0; bind it in settings) |
 | `Space` `v` `V` `C-a` `C-i` | toggle select / visual / visual-unset / select all / invert |
