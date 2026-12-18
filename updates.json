@@ -51,6 +51,16 @@
               "strict_min_version": "140.0"
             }
           }
+        },
+        {
+          "version": "0.5.0",
+          "update_link": "https://github.com/gnodar01/romeli/releases/download/v0.5.0/romeli-0.5.0.xpi",
+          "update_hash": "sha256:78ab73fe960ac7a70a184de461a00094607ef43d21b5f06af15fe261ac2e5bbf",
+          "browser_specific_settings": {
+            "gecko": {
+              "strict_min_version": "140.0"
+            }
+          }
         }
       ]
     }

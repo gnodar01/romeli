@@ -5,7 +5,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [0.5.0] - unreleased
+## [0.5.0] - 2026-12-18
 
 ### Added
 
@@ -182,7 +182,8 @@ First release, Firefox only.
   `MacCtrl+Shift+B`), and errors that stay until dismissed.
 - Scripts to bump the version, build, and sign an unlisted `.xpi` through AMO.
 
-[Unreleased]: https://github.com/gnodar01/romeli/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/gnodar01/romeli/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/gnodar01/romeli/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/gnodar01/romeli/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/gnodar01/romeli/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/gnodar01/romeli/compare/v0.3.1...v0.4.0
