@@ -19,7 +19,7 @@
   import WrapInput from './WrapInput.svelte';
 
   /**
-   * `O`: one flat menu (where to open, tab group, container) with no dialog after it. j/k move, Space chooses,
+   * `O`: one flat menu (where to open, tab group, container) with no dialog after it. j/k move, J/K (half-page keys) jump to the next/previous section, Space chooses,
    * Enter opens (Shift+Enter also focuses the page and closes romeli), Esc cancels. Space on `new group…`
    * edits its name in the row; Enter or Esc leaves the field with what you typed. Owns its keys while open.
    */
@@ -48,7 +48,11 @@
   let note = $state('');
 
   const keys = new KeyFeed();
-  const resolver = $derived(new KeyResolver(bindingsFor(bindings, 'dialog')));
+  /** J/K always jump between sections here, on top of whatever half-page up/down are bound to. */
+  const resolver = $derived.by(() => {
+    const b = bindingsFor(bindings, 'dialog');
+    return new KeyResolver({ ...b, halfDown: [...(b.halfDown ?? []), 'J'], halfUp: [...(b.halfUp ?? []), 'K'] });
+  });
   const selectable = (i: number) => rows[i].kind !== 'header';
 
   function move(by: number) {
@@ -57,6 +61,13 @@
       i = (i + by + rows.length) % rows.length;
       if (selectable(i)) return (cursor = i);
     }
+  }
+  /** The first row of the next section, or the last row of the previous one; both wrap. */
+  function section(dir: 1 | -1) {
+    const heads = rows.flatMap((r, i) => (r.kind === 'header' ? [i] : []));
+    const here = heads.filter((h) => h <= cursor).length - 1;
+    if (dir === 1) cursor = (heads[here + 1] ?? heads[0]) + 1;
+    else cursor = (here > 0 ? heads[here] : rows.length) - 1;
   }
   function jump(end: 'top' | 'bottom') {
     cursor = end === 'top' ? rows.findIndex((_, i) => selectable(i)) : rows.length - 1 - [...rows].reverse().findIndex((_, i) => selectable(rows.length - 1 - i));
@@ -80,9 +91,9 @@
       case 'up': return move(-1);
       case 'top': return jump('top');
       case 'bottom': return jump('bottom');
-      case 'halfDown':
+      case 'halfDown': return section(1);
+      case 'halfUp': return section(-1);
       case 'pageDown': return move(5);
-      case 'halfUp':
       case 'pageUp': return move(-5);
       case 'toggleSelect': return activate(rows[cursor]);
       case 'openClose': return confirm(false);

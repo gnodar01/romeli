@@ -97,6 +97,17 @@ await page.keyboard.down('Shift'); await press('Enter'); await page.keyboard.up(
 c = await calls();
 check(JSON.stringify(names(c)) === '["tabs.create","windows.update","window.close"]' && c[0][1].active === true, `O, S-Enter: open, focus, close romeli: ${JSON.stringify(c)}`);
 
+// J / K jump between sections (wrapping): first row of the next, last row of the previous
+const cur = () => page.$eval('.menu .row.cursor', (r) => r.textContent.replace(/\s+/g, ' ').trim());
+await press('O');
+await page.keyboard.down('Shift'); await press('J');
+check((await cur()).startsWith('no group'), `O, J: top of the tab group section: ${await cur()}`);
+await press('K'); await press('K');
+const lastRow = await cur();
+check(lastRow.startsWith(isFirefox ? 'Personal' : 'new group'),`O, K from the first section wraps to the last row: ${lastRow}`);
+await page.keyboard.up('Shift');
+await press('Escape');
+
 // Escape cancels everything
 await press('O'); await press('Escape');
 c = await calls();

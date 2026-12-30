@@ -15,6 +15,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   is never saved, so toggling on and off doesn't pile up tabs.
 - Setting "after opening a page" (options → Closing romeli): keys that open a page and close romeli (Enter,
   `Shift+Enter`) either keep the session (default) or quit and forget it.
+- Section jumping in the `O` menu (#16): `J` goes to the first row of the next section and `K` to the last row of the
+  previous one, both wrapping. They're also what the half-page up/down keys (`Ctrl+U`/`Ctrl+D` by default) do there.
 
 ## [0.5.0] - 2026-12-18
 
