@@ -5,6 +5,17 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Sessions persist (#15). `q` closes romeli but keeps its tabs, view tabs, locations, cursors, back/forward history and
+  filters for the next open; `Q` (`quitClear`) quits and forgets them. The session lives in `storage.session`, so it
+  survives closing romeli but not a browser restart, and a restored session is used once (closing the window with the
+  mouse or ⌘W forgets it). Yank/cut and undo history aren't kept.
+- When romeli opens on a bookmarked page and a session is restored, the page's location opens in one extra tab that
+  is never saved, so toggling on and off doesn't pile up tabs.
+- Setting "after opening a page" (options → Closing romeli): keys that open a page and close romeli (Enter,
+  `Shift+Enter`) either keep the session (default) or quit and forget it.
+
 ## [0.5.0] - 2026-12-18
 
 ### Added

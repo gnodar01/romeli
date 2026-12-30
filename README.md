@@ -111,7 +111,9 @@ romeli" is the `openNew` action, unbound by default.
 | `u` `C-r` | undo / redo |
 | `T` `K` | open views (as read-only tabs) / edit views and vars — see *Views* |
 | `?` `F1` | key reference pane (`j/k` scroll, `J/K` half page, `gg/G`, `Esc`) |
-| `Esc` `q` | cancel / close |
+| `Esc` | cancel |
+| `q` | close romeli, keeping its tabs and location for next time |
+| `Q` | quit: close romeli and forget them |
 
 The keymap can be copied out and pasted back in as JSON (Settings → *browser keys* → JSON), separately from the
 theme: one line per action, and actions left out keep their defaults. ⌥ keys are written by the physical key

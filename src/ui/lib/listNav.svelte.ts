@@ -80,6 +80,19 @@ export class ListNav<E extends Keyed = Keyed> {
     this.index = 0;
   }
 
+  /** The state worth keeping when romeli closes (committing any visual range first). */
+  snapshot() {
+    this.commitVisual();
+    return { filter: this.filter, selected: Object.keys(this.selected), hover: this.hover, index: this.index };
+  }
+
+  restore(s: { filter: string; selected: string[]; hover: string | null; index: number }) {
+    this.filter = s.filter;
+    this.selected = Object.fromEntries(s.selected.map((k) => [k, true as const]));
+    this.hover = s.hover;
+    this.index = s.index;
+  }
+
   inVisualRange(i: number): boolean {
     const v = this.visual;
     return !!v && i >= Math.min(v.anchor, this.cursor) && i <= Math.max(v.anchor, this.cursor);

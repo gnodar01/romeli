@@ -97,7 +97,8 @@ export const ACTIONS = {
   redo: 'Redo',
   help: 'Show all keys',
   escape: 'Cancel / clear',
-  quit: 'Close romeli (views dialog, view editor: leave)',
+  quit: 'Close romeli, keeping its tabs and location for next time (views dialog, view editor: leave)',
+  quitClear: 'Quit romeli: close it and forget its tabs and location (browser tabs only)',
 } as const;
 
 export type Action = keyof typeof ACTIONS;
@@ -118,7 +119,7 @@ export const ACTION_GROUPS: [string, Action[]][] = [
   ['clipboard', ['copyUrl', 'copyTitle', 'copyPath']],
   ['views', ['views', 'viewEditor', 'goPrimary', 'toggleNot', 'cycleOp']],
   ['text input', ['complete', 'deleteBack']],
-  ['misc', ['help', 'escape', 'quit']],
+  ['misc', ['help', 'escape', 'quit', 'quitClear']],
 ];
 export type Bindings = Record<Action, string[]>;
 
@@ -247,6 +248,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   help: ['?', '<F1>'],
   escape: ['<Esc>'],
   quit: ['q'],
+  quitClear: ['Q'],
   complete: ['<Tab>'],
   deleteBack: ['<C-w>'],
 };

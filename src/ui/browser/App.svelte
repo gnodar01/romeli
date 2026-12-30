@@ -15,6 +15,9 @@
     openUrls,
     type OpenOpts,
     saveSettings,
+    loadSession,
+    saveSession,
+    clearSession,
     type Favicons,
     type Settings,
     type SortKey,
@@ -43,6 +46,7 @@
   import WhichKey from '../lib/WhichKey.svelte';
   import Editor from '../views/Editor.svelte';
   import ViewsDialog from '../views/ViewsDialog.svelte';
+  import { parseSession, pruneSession, type Session } from './session';
   import { entriesOf, itemKey, keyOf, parseKey, refOf, tagKey, type Entry, type ConfirmLine, type Ref } from './view';
 
   // ------------------------------------------------------------------ state
@@ -56,6 +60,8 @@
     recursive: boolean;
     /** The id of the view this tab shows (read-only), if any. */
     view?: string;
+    /** A tab made to reveal the page that was open when romeli opened; never saved with the session. */
+    transient?: boolean;
   }
 
   type Form = { heading: string; url: string; title: string; tags: string; focus: 'tags' | 'title' | 'url'; editing: string | null };
@@ -139,10 +145,75 @@
     const first = !loaded;
     loaded = true;
     if (first) {
+      const restored = await restoreSession();
       const url = new URLSearchParams(location.search).get('reveal');
-      if (url) reveal(url);
+      if (url) {
+        if (restored) revealTransient(url);
+        else reveal(url);
+      }
       void offerTidy();
     }
+  }
+
+  /** Put back the tabs saved by `q` (see closeKeep); false if there was no usable session. */
+  async function restoreSession(): Promise<boolean> {
+    const session = parseSession(await loadSession());
+    // A session is used once: closing the window any other way leaves nothing to restore next time.
+    await clearSession();
+    if (!session) return false;
+    const pruned = pruneSession(
+      session,
+      (id) => defs.views.some((v) => v.id === id),
+      (t, p) => !!(t.view ? projectedOf(t.view) : model)?.tag(p),
+    );
+    if (!pruned) return false;
+    tabs = pruned.tabs.map((st) => {
+      const t = newTab(st.path, st.view);
+      t.recursive = st.recursive;
+      t.remember = st.remember;
+      t.history = st.history;
+      t.future = st.future;
+      t.nav.restore(st);
+      return t;
+    });
+    ti = pruned.ti;
+    trimPaths();
+    say('session restored · Q quits and forgets it');
+    return true;
+  }
+
+  const projectedOf = (id: string): Model | null => {
+    const v = defs.views.find((d) => d.id === id);
+    return v ? projectView(model, v, defs) : null;
+  };
+
+  /** Save the tabs for the next open (not the transient reveal tab), then close. */
+  async function closeKeep() {
+    const keep = tabs.filter((t) => !t.transient);
+    if (keep.length) {
+      const active = tabs[ti];
+      const session: Session = {
+        v: 1,
+        ti: Math.max(0, keep.indexOf(active)),
+        tabs: keep.map((t) => ({
+          path: t.path,
+          view: t.view,
+          recursive: t.recursive,
+          remember: { ...t.remember },
+          history: t.history.map((p) => [...p]),
+          future: t.future.map((p) => [...p]),
+          ...t.nav.snapshot(),
+        })),
+      };
+      await saveSession($state.snapshot(session)).catch(() => {});
+    }
+    window.close();
+  }
+
+  /** Forget the session and close. */
+  async function closeQuit() {
+    await clearSession().catch(() => {});
+    window.close();
   }
 
   /** Once per launch: offer to rename folders containing the tag separators and merge duplicate copies. */
@@ -278,6 +349,19 @@
     go(path, { hover: itemKey(url, path), record: !samePath(path, tab.path) });
   }
 
+  /** Show `url`'s primary tag in one extra tab, replacing the last such tab, so reopening never piles tabs up. */
+  function revealTransient(url: string) {
+    const path = model.item(url)?.tags[0];
+    if (!path) return;
+    const old = tabs.findIndex((t) => t.transient);
+    const fresh = newTab(path);
+    fresh.transient = true;
+    fresh.nav.reset(itemKey(url, path));
+    if (old >= 0) tabs.splice(old, 1, fresh);
+    else tabs.push(fresh);
+    switchTab(old >= 0 ? old : tabs.length - 1);
+  }
+
   /** Switch to the first tab that isn't a view, opening one if there is none. */
   function toNormalTab() {
     const i = tabs.findIndex((t) => !t.view);
@@ -322,7 +406,7 @@
   async function openItems(urls: string[], opts: OpenOpts & { close?: boolean }) {
     if (urls.length > 10 && !(await overlays.confirm('Open tabs', [`Open ${urls.length} tabs?`]))) return;
     for (const w of await openUrls(urls, opts)) say(w, 'warn');
-    if (opts.close) window.close();
+    if (opts.close) await (settings.closeBehavior === 'quit' ? closeQuit() : closeKeep());
   }
 
   /**
@@ -699,7 +783,7 @@
         return openTab(e?.kind === 'tag' ? e.tag.path : cur.path, tab.view);
       case 'tabClose':
       {
-        if (tabs.length === 1) return window.close();
+        if (tabs.length === 1) return closeQuit();
         // Move off the tab before removing it: `tab` (and its nav) must never point past the end.
         const closing = ti;
         nav.commitVisual();
@@ -764,7 +848,9 @@
         if (clip) return void (clip = null);
         return;
       case 'quit':
-        return window.close();
+        return closeKeep();
+      case 'quitClear':
+        return closeQuit();
     }
   }
 
