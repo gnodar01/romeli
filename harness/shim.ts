@@ -141,7 +141,8 @@ const ext = {
   windows: {
     getLastFocused: async () =>
       (globalThis as any).__noWindows ? { id: 99, type: 'popup' } : { id: 1, type: 'normal', tabs: [{ id: 10, windowId: 1, active: true, url: 'about:blank' }] },
-    getAll: async () => [],
+    getAll: async () => (globalThis as any).__windows ?? [],
+    get: async (id: number) => ((globalThis as any).__windows ?? []).find((w: any) => w.id === id) ?? Promise.reject(new Error('no window')),
     update: async (id: number, p: unknown) => calls.push(['windows.update', id, p]),
     create: async (p: unknown) => {
       calls.push(['windows.create', p]);
@@ -160,10 +161,13 @@ const ext = {
     },
   },
   tabGroups: {
-    query: async () => [
-      { id: 5, title: 'work', color: 'blue', windowId: 1 },
-      { id: 6, title: '', color: 'red', windowId: 1 },
-    ],
+    query: async ({ windowId }: { windowId?: number } = {}) =>
+      windowId === 2
+        ? [{ id: 8, title: 'reading', color: 'green', windowId: 2 }]
+        : [
+            { id: 5, title: 'work', color: 'blue', windowId: 1 },
+            { id: 6, title: '', color: 'red', windowId: 1 },
+          ],
     update: async (id: number, p: unknown) => calls.push(['tabGroups.update', id, p]),
   },
   ...(isChrome

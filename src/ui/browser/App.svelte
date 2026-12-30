@@ -11,6 +11,7 @@
     loadSettings,
     onExternalChange,
     listTabGroups,
+    listWindows,
     openUrl,
     openUrls,
     type OpenOpts,
@@ -415,8 +416,9 @@
    */
   async function chooseTarget(urls: number, name: string) {
     const groups = await listTabGroups();
+    const { windows, defaultWindow } = await listWindows();
     const containers = (await platform.containers?.list()) ?? [];
-    return overlays.openMenu({ items: urls, groups, containers, name });
+    return overlays.openMenu({ items: urls, groups, windows, defaultWindow, containers, name });
   }
 
   // ------------------------------------------------------------------ actions

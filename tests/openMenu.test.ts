@@ -96,3 +96,34 @@ describe('toChoice', () => {
     expect(toChoice({ ...initialState(3), where: 'window', container: 'c1' }, groups)).toEqual({ where: 'new', newWindow: true, container: 'c1' });
   });
 });
+
+describe('window section', () => {
+  const windows = [
+    { id: 1, title: 'Inbox — Mozilla Firefox', tabs: 4, groups: [{ id: 5, title: 'work' }] },
+    { id: 2, title: 'A very long window title '.repeat(8), tabs: 1, groups: [{ id: 9, title: 'other' }] },
+  ];
+  const input = { items: 1, groups: windows[0].groups, containers: [], windows };
+  it('is only there with several windows, and group rows follow the chosen window', () => {
+    expect(menuRows({ ...input, windows: [windows[0]] }).some((r) => r.key === 'h-window')).toBe(false);
+    const rows = menuRows(input, 1);
+    expect(rows.filter((r) => r.kind === 'option' && r.section === 'window').map((r) => r.label)).toEqual([windows[0].title, windows[1].title]);
+    expect(rows.some((r) => r.key === 'group:5')).toBe(true);
+    expect(menuRows(input, 2).some((r) => r.key === 'group:9')).toBe(true);
+    expect(menuRows(input, 2).some((r) => r.key === 'group:5')).toBe(false);
+  });
+  it('choosing a window selects it, drops a group of another window, and reaches the choice', () => {
+    const rows = menuRows(input, 1);
+    let s = choose(initialState(1, '', 1), rowOf(rows, 'group:5'));
+    s = choose(s, rowOf(rows, 'window:2'));
+    expect(s).toMatchObject({ window: 2, group: 'none' });
+    expect(isSelected(s, rowOf(rows, 'window:2'))).toBe(true);
+    expect(toChoice(s, [])).toMatchObject({ windowId: 2, newWindow: false });
+  });
+  it('a new window greys windows out and carries no window id', () => {
+    const rows = menuRows(input, 1);
+    const s = choose(choose(initialState(1, '', 1), rowOf(rows, 'window:2')), rowOf(rows, 'where:window'));
+    expect(disabled(s, rowOf(rows, 'window:1'))).toBe(true);
+    expect(choose(s, rowOf(rows, 'window:1')).window).toBe(2);
+    expect(toChoice(s, []).windowId).toBeUndefined();
+  });
+});

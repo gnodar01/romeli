@@ -17,6 +17,10 @@ versions follow [Semantic Versioning](https://semver.org/).
   `Shift+Enter`) either keep the session (default) or quit and forget it.
 - Section jumping in the `O` menu (#16): `J` goes to the first row of the next section and `K` to the last row of the
   previous one, both wrapping. They're also what the half-page up/down keys (`Ctrl+U`/`Ctrl+D` by default) do there.
+- Choose the window in the `O` menu (#10): with several windows open, a "window" section lists them by title and
+  the page opens in the one you pick (tab groups shown are that window's). Long titles stay on one line, wrapping
+  only under the cursor. Chrome can't read other windows' titles without the `tabs` permission, so there they're
+  listed as "window N".
 
 ## [0.5.0] - 2026-12-18
 

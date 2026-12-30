@@ -6,6 +6,7 @@ import { mergeBindings, type Bindings } from '../core/keymap';
 import { sanitizeTheme, themeCss, type Theme } from '../core/theme';
 import { ext } from '../platform/ext';
 import { platform } from '../platform';
+import type { WindowInfo } from './openMenu';
 import { effectiveWhere, planGroup, type GroupInfo, type GroupTarget } from './openTarget';
 import { pickWindow, pushRecent } from './windows';
 
@@ -242,12 +243,35 @@ export interface OpenOpts {
   where: 'current' | 'new';
   /** Bring the page to the front: focus its window and make the (first) tab active. Else romeli keeps focus. */
   focus: boolean;
+  /** Open in this window (a tab of it) instead of the default one. Ignored with `newWindow`, or if it has closed. */
+  windowId?: number;
   /** Open in a new window instead of a tab of the current one. */
   newWindow?: boolean;
   /** Put the new tabs in this tab group (of the target window), or in a new one. Implies a new tab. */
   group?: GroupTarget;
   /** Open in this container (a cookieStoreId, Firefox only). Implies a new tab. */
   container?: string;
+}
+
+/**
+ * The normal windows, for the picker, with the one opens go to by default first. A window's title needs the `tabs`
+ * permission (Firefox); without it (Chrome's `activeTab`) the title is unreadable, so the window is called
+ * "window N" (its place in the list).
+ */
+export async function listWindows(): Promise<{ windows: WindowInfo[]; defaultWindow?: number }> {
+  const defaultWindow = (await activeNormalTab().catch(() => undefined))?.windowId;
+  const all = await ext.windows.getAll({ windowTypes: ['normal'], populate: true }).catch(() => []);
+  const normal = all.filter((w) => w.type === 'normal' && w.id !== undefined);
+  normal.sort((a, b) => Number(b.id === defaultWindow) - Number(a.id === defaultWindow));
+  const windows = await Promise.all(
+    normal.map(async (w, i) => ({
+      id: w.id!,
+      title: w.title || w.tabs?.find((t) => t.active)?.title || `window ${i + 1}`,
+      tabs: w.tabs?.length ?? 0,
+      groups: await listTabGroups(w.id),
+    })),
+  );
+  return { windows, defaultWindow };
 }
 
 /** The groups of the window opens go to, for the picker. Empty where the API is missing. */
@@ -267,7 +291,13 @@ export async function openUrls(urls: string[], opts: OpenOpts): Promise<string[]
   if (!urls.length) return [];
   const { focus, group, container } = opts;
   const warnings: string[] = [];
-  const tab = await activeNormalTab();
+  let tab: browser.tabs.Tab | undefined;
+  if (opts.windowId !== undefined && !opts.newWindow) {
+    const w = await ext.windows.get(opts.windowId, { populate: true }).catch(() => undefined);
+    tab = w?.tabs?.find((t) => t.active);
+    if (!tab) warnings.push("that window is gone; opened in the default one");
+  }
+  tab ??= await activeNormalTab();
   let windowId = tab?.windowId;
   const tabIds: number[] = [];
   const created = windowId === undefined || !!opts.newWindow;

@@ -11,6 +11,7 @@
     type Choice,
     type ContainerInfo,
     type MenuRow,
+    type WindowInfo,
   } from '../../adapter/openMenu';
   import type { GroupInfo } from '../../adapter/openTarget';
   import { KeyResolver, bindingsFor, type Action, type Bindings } from '../../core/keymap';
@@ -26,6 +27,8 @@
   let {
     items,
     groups,
+    windows,
+    defaultWindow,
     containers,
     name,
     bindings,
@@ -33,6 +36,9 @@
   }: {
     items: number;
     groups: GroupInfo[];
+    windows: WindowInfo[];
+    /** The window opens go to unless another is chosen. */
+    defaultWindow?: number;
     containers: ContainerInfo[];
     /** Prefills the new group's name (the tag being opened). */
     name: string;
@@ -40,9 +46,9 @@
     onDone: (c: (Choice & { focus: boolean }) | null) => void;
   } = $props();
 
-  const rows = $derived(menuRows({ items, groups, containers }));
-  let st = $state(untrack(() => initialState(items, name)));
-  let cursor = $state(untrack(() => menuRows({ items, groups, containers }).findIndex((r) => r.key === 'where:tab')));
+  let st = $state(untrack(() => initialState(items, name, windows.length > 1 ? defaultWindow : undefined)));
+  const rows = $derived(menuRows({ items, groups, containers, windows }, st.window));
+  let cursor = $state(untrack(() => menuRows({ items, groups, containers, windows }).findIndex((r) => r.key === 'where:tab')));
   let editing = $state(false);
   let field = $state<HTMLTextAreaElement>();
   let note = $state('');
@@ -79,7 +85,7 @@
       st = chooseNew(st);
       editing = true;
     } else if (disabled(st, row)) {
-      note = 'groups belong to one window: pick a new group, or a different target';
+      note = row.kind === 'option' && row.section === 'window' ? 'a new window has no existing window to pick: choose another target first' : 'groups belong to one window: pick a new group, or a different target';
     } else st = choose(st, row);
   }
 

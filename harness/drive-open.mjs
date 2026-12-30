@@ -121,6 +121,33 @@ await press('Enter');
 c = await calls();
 check(JSON.stringify(names(c)) === '["tabs.update","windows.update","window.close"]', `Enter: open, focus, close romeli: ${JSON.stringify(c)}`);
 
+// choose the window by title: long titles stay on one line unless the cursor is on them
+const LONG = 'A very long window title that cannot possibly fit in the menu on a single line, '.repeat(2);
+await page.evaluate((long) => {
+  window.__windows = [
+    { id: 1, type: 'normal', title: 'Inbox', tabs: [{ id: 10, windowId: 1, active: true }] },
+    { id: 2, type: 'normal', title: long, tabs: [{ id: 20, windowId: 2, active: true }, { id: 21, windowId: 2 }] },
+  ];
+}, LONG);
+await press('O');
+check((await html()).includes('Inbox'), 'O with two windows: window section lists titles');
+await press('J'); await press('j');
+const rowH = (sel) => page.$eval(sel, (e) => e.getBoundingClientRect().height);
+const base = await page.$eval('.menu .row:not(.cursor):not(:has(.hdr))', (e) => e.getBoundingClientRect().height);
+check((await cur()).startsWith('A very long'), `window 2 under the cursor: ${(await cur()).slice(0, 30)}`);
+check((await rowH('.menu .row.cursor')) > base * 1.5, 'long window title wraps on the cursor row');
+await press(' ');
+await press('k');
+const offH = await page.$$eval('.menu .row', (rs) => rs.find((r) => !r.classList.contains('cursor') && r.textContent.includes('A very long'))?.getBoundingClientRect().height);
+check(offH !== undefined && offH <= base + 1, `long title is one line off the cursor: ${offH} vs ${base}`);
+await press('J'); await press('j');
+check((await html()).includes('reading') && !(await html()).includes('>work<'), 'group rows follow the chosen window');
+await press('Escape');
+await press('O'); await press('J'); await press('j'); await press(' '); await press('Enter');
+c = await calls();
+check(c.length === 1 && c[0][0] === 'tabs.create' && c[0][1].windowId === 2, `O → window 2: opens a tab there: ${JSON.stringify(c)}`);
+await page.evaluate(() => { window.__windows = []; });
+
 // 13: with no normal window, opening creates one instead of a tab inside romeli's popup
 await page.evaluate(() => { window.__noWindows = true; });
 await calls();

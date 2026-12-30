@@ -35,7 +35,7 @@
     }}
   />
 {:else if o?.kind === 'openMenu'}
-  <OpenMenu items={o.items} groups={o.groups} containers={o.containers} name={o.name} {bindings} onDone={o.onDone} />
+  <OpenMenu items={o.items} groups={o.groups} windows={o.windows} defaultWindow={o.defaultWindow} containers={o.containers} name={o.name} {bindings} onDone={o.onDone} />
 {:else if o?.kind === 'help'}
   <HelpPane {bindings} screens={o.screens} onClose={() => overlays.close()} />
 {/if}
