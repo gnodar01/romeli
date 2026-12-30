@@ -65,6 +65,30 @@ const kv = (area: string) => {
   };
 };
 
+// storage.session survives a reload of the tab (like the real one survives closing romeli's window).
+const sessionArea = (() => {
+  const K = 'harness.session';
+  const load = (): Record<string, unknown> => JSON.parse(sessionStorage.getItem(K) ?? '{}');
+  const save = (o: Record<string, unknown>) => sessionStorage.setItem(K, JSON.stringify(o));
+  return {
+    get: async (k: string | string[] | null) => {
+      const all = load();
+      if (k === null) return all;
+      return Object.fromEntries([k].flat().filter((x) => x in all).map((x) => [x, all[x]]));
+    },
+    set: async (items: Record<string, unknown>) => {
+      save({ ...load(), ...items });
+      storageChanged.fire(items, 'session');
+    },
+    remove: async (keys: string | string[]) => {
+      const all = load();
+      for (const x of [keys].flat()) delete all[x];
+      save(all);
+      storageChanged.fire(Object.fromEntries([keys].flat().map((x) => [x, {}])), 'session');
+    },
+  };
+})();
+
 // Views (storage.local) over the tree above; drive-views.mjs relies on these.
 const localArea = kv('local');
 const t = (tag: string, op = '+', not = false) => ({ op, not, ref: { tag } });
@@ -113,7 +137,7 @@ const ext = {
     onChanged,
     onMoved,
   },
-  storage: { sync: kv('sync'), local: localArea, session: kv('session'), onChanged: storageChanged },
+  storage: { sync: kv('sync'), local: localArea, session: sessionArea, onChanged: storageChanged },
   windows: {
     getLastFocused: async () =>
       (globalThis as any).__noWindows ? { id: 99, type: 'popup' } : { id: 1, type: 'normal', tabs: [{ id: 10, windowId: 1, active: true, url: 'about:blank' }] },

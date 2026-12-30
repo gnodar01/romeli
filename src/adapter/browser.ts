@@ -40,6 +40,23 @@ export function createStore(views?: ViewStore): Store {
   return new Store(bookmarksApi, new OrderStore(syncKV), platform.resolveRoots, views);
 }
 
+// ------------------------------------------------------------------ session
+
+const SESSION_KEY = 'session';
+
+/** The saved UI session (`storage.session`: survives closing romeli, not a browser restart). Shape: ui/browser/session.ts. */
+export async function loadSession(): Promise<unknown> {
+  return (await ext.storage.session.get(SESSION_KEY))[SESSION_KEY];
+}
+
+export async function saveSession(session: unknown): Promise<void> {
+  await ext.storage.session.set({ [SESSION_KEY]: session });
+}
+
+export async function clearSession(): Promise<void> {
+  await ext.storage.session.remove(SESSION_KEY);
+}
+
 // ------------------------------------------------------------------ settings
 
 export type SortKey = 'alpha' | 'created' | 'modified' | 'native';
@@ -50,10 +67,12 @@ export interface Settings {
   tagsFirst: boolean;
   /** Offer to tidy up when the browser opens: folder names containing ',' or '/', and duplicate copies in one folder. */
   askNormalize: boolean;
+  /** What actions that close romeli after opening a page do: keep the session for next time, or quit and forget it. */
+  closeBehavior: 'persist' | 'quit';
   bindings: Partial<Record<string, string[]>>;
 }
 
-export const DEFAULT_SETTINGS: Settings = { sort: 'alpha', reverse: false, tagsFirst: true, askNormalize: true, bindings: {} };
+export const DEFAULT_SETTINGS: Settings = { sort: 'alpha', reverse: false, tagsFirst: true, askNormalize: true, closeBehavior: 'persist', bindings: {} };
 
 export async function loadSettings(): Promise<Settings> {
   const { settings } = await ext.storage.sync.get('settings');

@@ -204,6 +204,10 @@
     }
   }
 
+  async function setClose(v: 'persist' | 'quit') {
+    settings = await saveSettings({ closeBehavior: v });
+  }
+
   async function setAsk(v: boolean) {
     settings = await saveSettings({ askNormalize: v });
   }
@@ -355,6 +359,21 @@
     <label class="check">
       <input type="checkbox" checked={settings.askNormalize} onchange={(e) => setAsk(e.currentTarget.checked)} />
       ask when romeli opens and finds either
+    </label>
+  </section>
+
+  <section class="box">
+    <h2>Closing romeli</h2>
+    <p class="dim">
+      <code>q</code> closes romeli and keeps its tabs and location for next time; <code>Q</code> quits and forgets them. Closing
+      the window with the mouse or ⌘W forgets them too. This setting is for keys that open a page and then close romeli (Enter).
+    </p>
+    <label class="check">
+      <select value={settings.closeBehavior} onchange={(e) => setClose(e.currentTarget.value as 'persist' | 'quit')}>
+        <option value="persist">keep the session (like q)</option>
+        <option value="quit">quit and forget it (like Q)</option>
+      </select>
+      after opening a page
     </label>
   </section>
 
