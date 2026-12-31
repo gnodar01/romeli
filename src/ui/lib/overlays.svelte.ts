@@ -1,5 +1,5 @@
 import type { Screen } from '../../core/keymap';
-import type { Choice, ContainerInfo, WindowInfo } from '../../adapter/openMenu';
+import type { Choice, ContainerInfo, Where, WindowInfo } from '../../adapter/openMenu';
 import type { GroupInfo } from '../../adapter/openTarget';
 import type { ConfirmLine, PickerRow } from '../browser/view';
 
@@ -10,7 +10,7 @@ export type Overlay =
   | { kind: 'prompt'; title: string; value?: string; hint?: string; onInput?: (v: string) => void; onSubmit: (v: string) => void; onCancel: () => void }
   | { kind: 'confirm'; title: string; lines: ConfirmLine[]; onAnswer: (yes: boolean) => void }
   | { kind: 'picker'; title: string; value?: string; placeholder?: string; hint?: string; search: (q: string) => PickerRow<PickAction>[]; deleteBack?: (before: string) => string; onCancel?: () => void }
-  | { kind: 'openMenu'; items: number; groups: GroupInfo[]; windows: WindowInfo[]; defaultWindow?: number; containers: ContainerInfo[]; name: string; onDone: (c: (Choice & { focus: boolean }) | null) => void }
+  | { kind: 'openMenu'; items: number; groups: GroupInfo[]; windows: WindowInfo[]; defaultWindow?: number; containers: ContainerInfo[]; name: string; where?: Where; onDone: (c: (Choice & { focus: boolean }) | null) => void }
   | { kind: 'help'; screens: Screen[] };
 
 /**
@@ -63,7 +63,7 @@ export class Overlays {
   }
 
   /** The `O` menu: where to open, in which tab group and container. Resolves null when cancelled; `focus` is Shift+Enter. */
-  openMenu(o: { items: number; groups: GroupInfo[]; windows: WindowInfo[]; defaultWindow?: number; containers: ContainerInfo[]; name: string }): Promise<(Choice & { focus: boolean }) | null> {
+  openMenu(o: { items: number; groups: GroupInfo[]; windows: WindowInfo[]; defaultWindow?: number; containers: ContainerInfo[]; name: string; where?: Where }): Promise<(Choice & { focus: boolean }) | null> {
     return new Promise((resolve) => {
       this.current = {
         kind: 'openMenu',

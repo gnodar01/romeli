@@ -19,6 +19,7 @@ export const ACTIONS = {
   goRoot: 'Go to top-level tags',
   goToolbar: 'Go to toolbar/',
   goMenu: 'Go to menu/',
+  goSessions: 'Go to sessions/',
   prevTagLocation: "Go to the item's previous tag",
   nextTagLocation: "Go to the item's next tag",
   // opening
@@ -108,7 +109,7 @@ export const describeAction = (a: Action, browser: string): string => ACTIONS[a]
 
 /** Sections for the help pane, in display order. */
 export const ACTION_GROUPS: [string, Action[]][] = [
-  ['navigation', ['up', 'down', 'parent', 'enter', 'top', 'bottom', 'halfUp', 'halfDown', 'pageUp', 'pageDown', 'back', 'forward', 'goRoot', 'goToolbar', 'goMenu', 'prevTagLocation', 'nextTagLocation']],
+  ['navigation', ['up', 'down', 'parent', 'enter', 'top', 'bottom', 'halfUp', 'halfDown', 'pageUp', 'pageDown', 'back', 'forward', 'goRoot', 'goToolbar', 'goMenu', 'goSessions', 'prevTagLocation', 'nextTagLocation']],
   ['open', ['open', 'openClose', 'openNew', 'openNewClose', 'openIn']],
   ['selection', ['toggleSelect', 'visual', 'visualUnset', 'selectAll', 'invertSelection']],
   ['yank & paste', ['yank', 'cut', 'paste', 'pasteInto', 'cancelYank']],
@@ -182,6 +183,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   goRoot: ['gh'],
   goToolbar: ['gb'],
   goMenu: ['gm'],
+  goSessions: ['gs'],
   prevTagLocation: ['g['],
   nextTagLocation: ['g]'],
   open: ['o'],

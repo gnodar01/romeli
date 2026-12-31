@@ -52,6 +52,11 @@ ImageMagick: `compare -metric AE before.png after.png /dev/null` prints 0 when t
     binding list shared by its screens, `bindingsFor(b, screen)` feeds a per-screen resolver, and keys must be
     unique per screen. `MUTATING` actions are refused in view tabs. Screen-only actions say so in their
     description ("(view editor only) …").
+  - `session.ts`: saving a window as a session and reopening it. Sessions are whatever sits inside the top-level
+    `sessions/` tag (`isSessionPath`: `path[0] === 'sessions'`, length > 1; a conventional folder, not `fixed`).
+    `planSessionSave` (tabs → entries: skip non-web URLs, dedupe, `sessions/X/_group_<name>` / `_container_<name>`
+    marker tags, existing items keep their tags), `planRestore` (a session's items with their group/container, in saved
+    order = oldest copy first). `Store.saveSession` is the one batched op that writes it.
   - `undo.ts`: the undo/redo stack.
   - `views/`: views and vars (saved boolean filters, see the README).
     - `types.ts`: immutable `ViewDefs` (`Def` = id, name, flat `Term[]`). Tag refs are path keys; var refs are names.
@@ -77,7 +82,7 @@ ImageMagick: `compare -metric AE before.png after.png /dev/null` prints 0 when t
     (`node scripts/icons.mjs` regenerates them from `public/icons/romeli.svg`).
 - `src/adapter/browser.ts`: wrappers for the WebExtension APIs (through `ext`), plus settings (`storage.sync` key `settings`), the theme (`storage.sync` key `theme`, diffs only; `initTheme` paints from a `localStorage` CSS cache first, then follows storage changes), favicons (`storage.local`), change events, and opening URLs.
 - `src/background/index.ts` (a Firefox event page / a Chrome service worker):
-  - handles the commands (`open-browser`, `create-bookmark`) and opens the browser and create windows as single-instance popups (ids kept in `storage.session`);
+  - handles the commands (`open-browser`, `create-bookmark`, `save-window`: it snapshots the window's tabs into `storage.session` `pendingSave`, then opens `ui/session/`) and opens the browser, create and session windows as single-instance popups (ids kept in `storage.session`);
   - calls `platform.startBackground` (Firefox: captures favicons from tabs).
 - `src/ui/`: Svelte 5 (runes).
   - `browser/App.svelte`: the main app. It holds state, the action dispatcher `exec()`, tabs (a tab can show a
@@ -145,8 +150,8 @@ ImageMagick: `compare -metric AE before.png after.png /dev/null` prints 0 when t
     no `type`; an empty mobile folder is absent from the tree; same-folder `move` index is pre-removal.
   - Chrome can't change its own shortcuts (no `commands.update`/`reset`); the options page shows them read-only
     and links to `chrome://extensions/shortcuts`. `commands.getAll()` also returns `_execute_action` (no description).
-  - Chrome uses `activeTab` instead of `tabs` (no install warning), so it only sees the active tab's URL/title
-    when a command or the toolbar button fires. Favicons come from `/_favicon/?pageUrl=…` (`favicon` permission).
+  - Chrome has both `activeTab` and `tabs`: `tabs` was added (0.7.0, with a "read your browsing history" install
+    warning) so `save-window` can read every tab's URL/title; before that only the active tab's. Favicons come from `/_favicon/?pageUrl=…` (`favicon` permission).
   - Chrome's `storage.sync` allows 120 writes/minute (Firefox has no such limit); writes beyond it fail. Store ops
     run inside `Store.batched`, which defers order saves to one write at the end of the op (also on failure), and
     `OrderStore.save` writes only changed chunks. A new op that loops over items must stay inside `itemOp`/`batched`;
@@ -226,4 +231,9 @@ ImageMagick: `compare -metric AE before.png after.png /dev/null` prints 0 when t
   sites see `navigator.webdriver` and Google sign-in may refuse, so it's deliberately left alone.
 - Views (2026-10-31): evaluator, editor, dialog, view tabs and text import/export, verified through both harnesses
   (`drive-views.mjs`) and unit tests (`tests/views.test.ts`). Not yet tried by the user in a real browser.
+- Sessions (#11, 2026-12-30): `save-window` command + `ui/session/` form, markers, restore in a fresh window; verified
+  through both harnesses (`drive-session-save.mjs`), unit tests (`tests/session.test.ts`) and real Chrome (step 4c of
+  `real-chrome.mjs`, including a real tab group). Chrome now requires `tabs`. Never verified by an agent: the real
+  shortcut press, Firefox containers/groups on a real profile. Not done: a `closeAfterSave` control on the options page
+  (it's only toggled in the form), group colours.
 - Check `git log` for history; the user commits their own work.

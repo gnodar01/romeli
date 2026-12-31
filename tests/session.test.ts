@@ -1,37 +1,150 @@
 import { describe, expect, it } from 'vitest';
-import { parseSession, pruneSession, type Session, type SessionTab } from '../src/ui/browser/session';
+import {
+  defaultSessionName,
+  isSessionPath,
+  isWebUrl,
+  markerOf,
+  planRestore,
+  planSessionSave,
+  sessionPath,
+  type TabInfo,
+} from '../src/core/session';
+import { parsePath as P } from '../src/core/tags';
+import { FLAVORS, setup as setupFlavor } from './mock';
 
-const tab = (over: Partial<SessionTab> = {}): SessionTab => ({
-  path: ['a'], recursive: false, remember: {}, history: [], future: [], filter: '', selected: [], hover: null, index: 0, ...over,
+const tab = (n: number | string, extra: Partial<TabInfo> = {}): TabInfo => ({
+  ref: n,
+  url: `https://${n}.example/`,
+  title: `tab ${n}`,
+  ...extra,
 });
-const session = (tabs: SessionTab[], ti = 0): Session => ({ v: 1, ti, tabs });
 
-describe('session', () => {
-  it('round-trips through JSON', () => {
-    const s = session([tab({ history: [['x']], hover: 'k' }), tab({ view: 'v1' })], 1);
-    expect(parseSession(JSON.parse(JSON.stringify(s)))).toEqual({ ...s, tabs: s.tabs.map((t) => ({ ...t })) });
+describe('helpers', () => {
+  it('names the default session from local time', () => {
+    expect(defaultSessionName(new Date(2026, 11, 30, 9, 5))).toBe('2026-12-30-0905');
   });
 
-  it('rejects junk', () => {
-    expect(parseSession(null)).toBeNull();
-    expect(parseSession({ v: 2, tabs: [] })).toBeNull();
-    expect(parseSession({ v: 1, tabs: [] })).toBeNull();
-    expect(parseSession({ v: 1, tabs: [{ path: 'a' }] })).toBeNull();
+  it('puts a session name under sessions/, nesting on / and sanitizing ,', () => {
+    expect(sessionPath('foo')).toEqual(P('sessions/foo'));
+    expect(sessionPath(' work / foo ')).toEqual(P('sessions/work/foo'));
+    expect(sessionPath('a, b')).toEqual(['sessions', 'a; b']);
+    expect(sessionPath('  /  ')).toEqual([]);
   });
 
-  it('clamps the active tab', () => {
-    expect(parseSession({ ...session([tab()]), ti: 9 })?.ti).toBe(0);
+  it('a session is anything inside the top-level sessions/, under any name', () => {
+    expect(isSessionPath(P('sessions/foo'))).toBe(true);
+    expect(isSessionPath(P('sessions/foo/_group_a'))).toBe(true);
+    expect(isSessionPath(P('sessions/work/foo'))).toBe(true);
+    expect(isSessionPath(P('sessions'))).toBe(false);
+    expect(isSessionPath(P('work/sessions/foo'))).toBe(false);
+    expect(isSessionPath(P('session-2026-12-30'))).toBe(false);
+    expect(isSessionPath([])).toBe(false);
   });
 
-  it('drops dead view tabs and stale history, keeping the active tab', () => {
-    const s = session([tab({ view: 'gone' }), tab({ history: [['a'], ['zzz']] }), tab({ view: 'ok' })], 2);
-    const out = pruneSession(s, (id) => id === 'ok', (_t, p) => p[0] !== 'zzz')!;
-    expect(out.tabs.map((t) => t.view)).toEqual([undefined, 'ok']);
-    expect(out.tabs[0].history).toEqual([['a']]);
-    expect(out.ti).toBe(1);
+  it('reads markers', () => {
+    expect(markerOf('_group_work')).toEqual({ kind: 'group', name: 'work' });
+    expect(markerOf('_container_Shopping')).toEqual({ kind: 'container', name: 'Shopping' });
+    expect(markerOf('work')).toBeUndefined();
   });
 
-  it('returns null when nothing is left', () => {
-    expect(pruneSession(session([tab({ view: 'gone' })]), () => false, () => true)).toBeNull();
+  it('only saves web-ish URLs', () => {
+    for (const u of ['https://a.b', 'http://a.b', 'ftp://a.b', 'file:///x']) expect(isWebUrl(u)).toBe(true);
+    for (const u of ['about:newtab', 'chrome://settings', 'moz-extension://x/y.html', 'chrome-extension://x', 'javascript:1'])
+      expect(isWebUrl(u)).toBe(false);
+  });
+});
+
+describe.each(FLAVORS)('%s', (flavor) => {
+  const setup = (spec = {}) => setupFlavor(spec, flavor);
+
+  describe('planSessionSave', () => {
+    it('skips unsaveable tabs, collapses duplicate URLs and keeps tab order', async () => {
+      const { store } = await setup();
+      const tabs = [tab(1), tab(2, { url: 'about:newtab' }), tab(3), tab('3b', { url: tab(3).url }), tab(4, { url: 'chrome://x' })];
+      const plan = planSessionSave(tabs, P('sessions/a'), [], store.model);
+      expect(plan.entries.map((e) => e.url)).toEqual([tab(1).url, tab(3).url]);
+      expect(plan.entries[1].refs).toEqual([3, '3b']);
+      expect(plan.skipped.map((t) => t.ref)).toEqual([2, 4]);
+      expect(plan.entries[0].tags).toEqual([P('sessions/a')]);
+    });
+
+    it('puts groups and containers under the session tag, sanitized', async () => {
+      const { store } = await setup();
+      const plan = planSessionSave(
+        [tab(1, { group: 'a/b, c' }), tab(2, { group: '' }), tab(3, { group: 'w', container: 'Shop' }), tab(4)],
+        P('sessions/a'),
+        [P('extra')],
+        store.model,
+      );
+      expect(plan.entries.map((e) => e.tags.map((t) => t.join('/')))).toEqual([
+        ['sessions/a/_group_a|b; c', 'extra'],
+        ['sessions/a/_group_untitled', 'extra'],
+        ['sessions/a/_group_w', 'sessions/a/_container_Shop', 'extra'],
+        ['sessions/a', 'extra'],
+      ]);
+      expect(plan.groups).toEqual(['a|b; c', 'untitled', 'w']);
+      expect(plan.containers).toEqual(['Shop']);
+    });
+
+    it('keeps the other tags of tabs that are already bookmarked, and reports redundancy', async () => {
+      const { store } = await setup({ reading: { Known: tab(1).url }, sessions: { a: { _group_g: { Again: tab(2).url } } } });
+      const plan = planSessionSave([tab(1), tab(2, { group: 'g' }), tab(3)], P('sessions/a'), [], store.model);
+      const [one, two, three] = plan.entries;
+      expect(one.tags).toEqual([P('reading'), P('sessions/a')]);
+      expect(one.title).toBe('Known');
+      expect(one.existed).toBe(true);
+      expect(two.tags).toEqual([P('sessions/a/_group_g')]);
+      expect(three.existed).toBe(false);
+      expect(plan.existing).toBe(2);
+      // re-saving a tab that already sits in that marker is a no-op, with a warning
+      expect(plan.warnings).toEqual(['Again: already tagged sessions/a/_group_g/']);
+      // a bare session tag on an item that already sits deeper in that session is a no-op, with a warning
+      const again = planSessionSave([tab(2)], P('sessions/a'), [], store.model);
+      expect(again.warnings).toEqual(['Again: already tagged sessions/a/_group_g/']);
+    });
+
+    it('with no tag there is nothing to save', async () => {
+      const { store } = await setup();
+      expect(planSessionSave([tab(1)], [], [], store.model).entries).toEqual([]);
+    });
+  });
+
+  describe('saveSession + planRestore', () => {
+    it('saves in tab order, then reads groups and containers back', async () => {
+      const { api, kv, store } = await setup({ reading: { Known: tab(2).url } });
+      const tabs = [tab(1), tab(2, { group: 'work' }), tab(3, { group: 'work', container: 'Shop' }), tab(4, { group: 'read' }), tab(5)];
+      const plan = planSessionSave(tabs, P('sessions/a'), [], store.model);
+      kv.writes = 0;
+      const res = await store.saveSession(plan.entries);
+      expect(kv.writes).toBeLessThanOrEqual(2);
+      expect(api.locations(tab(1).url)).toEqual(['sessions/a']);
+      const tagsOf = (n: number) => store.model.item(tab(n).url)?.tags.map((t) => t.join('/'));
+      expect(tagsOf(2)).toEqual(['reading', 'sessions/a/_group_work']);
+      expect(tagsOf(3)).toEqual(['sessions/a/_group_work', 'sessions/a/_container_Shop']);
+
+      const scope = store.model.tag(P('sessions/a'))!;
+      // reopened in the order they were saved (the window's tab order), though groups are separate folders
+      expect(planRestore(store.model, scope)).toEqual([
+        { url: tab(1).url },
+        { url: tab(2).url, group: 'work' },
+        { url: tab(3).url, group: 'work', container: 'Shop' },
+        { url: tab(4).url, group: 'read' },
+        { url: tab(5).url },
+      ]);
+      // scoped to a marker, only that marker's items
+      expect(planRestore(store.model, store.model.tag(P('sessions/a/_group_work'))!).map((e) => e.url)).toEqual([tab(2).url, tab(3).url]);
+
+      await res.entry!.undo();
+      expect(store.model.tag(P('sessions/a'))?.copies.length ?? 0).toBe(0);
+      expect(store.model.item(tab(2).url)?.tags.map((t) => t.join('/'))).toEqual(['reading']);
+      expect(store.model.item(tab(1).url)).toBeUndefined();
+    });
+
+    it("ignores another session's markers for an item that is in both", async () => {
+      const { store } = await setup({
+        sessions: { a: { _group_x: { A: tab(1).url } }, b: { _group_y: { A: tab(1).url } } },
+      });
+      expect(planRestore(store.model, store.model.tag(P('sessions/b'))!)).toEqual([{ url: tab(1).url, group: 'y' }]);
+    });
   });
 });

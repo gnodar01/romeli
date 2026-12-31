@@ -58,14 +58,18 @@ describe('manifests', () => {
           suggested_key: { default: 'Alt+Shift+B', mac: 'MacCtrl+Shift+B' },
           description: 'Bookmark the current page with romeli',
         },
+        'save-window': {
+          suggested_key: { default: 'Alt+Shift+W', mac: 'MacCtrl+Shift+W' },
+          description: "Save this window's tabs as a session with romeli",
+        },
       },
     });
   });
 
-  it('chrome uses a service worker, PNG icons, activeTab + favicon, and no Firefox keys', () => {
+  it('chrome uses a service worker, PNG icons, activeTab + tabs + favicon, and no Firefox keys', () => {
     const m = manifest('chrome');
     expect(m.background).toEqual({ service_worker: 'background.js', type: 'module' });
-    expect(m.permissions).toEqual(['bookmarks', 'storage', 'activeTab', 'favicon', 'clipboardWrite', 'tabGroups']);
+    expect(m.permissions).toEqual(['bookmarks', 'storage', 'activeTab', 'tabs', 'favicon', 'clipboardWrite', 'tabGroups']);
     expect(m.browser_specific_settings).toBeUndefined();
     expect(m.minimum_chrome_version).toBe('134');
     expect(m.commands).toEqual(manifest('firefox').commands);

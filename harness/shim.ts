@@ -122,6 +122,23 @@ const fakeFavicon = (path: string) => {
 const commands = [
   { name: 'open-browser', description: 'Open the romeli bookmark browser', shortcut: isChrome ? '⌃⇧M' : 'Alt+Shift+M' },
   { name: 'create-bookmark', description: 'Bookmark the current page with romeli', shortcut: isChrome ? '⌃⇧B' : 'Alt+Shift+B' },
+  { name: 'save-window', description: "Save this window's tabs as a session with romeli", shortcut: isChrome ? '⌃⇧W' : 'Alt+Shift+W' },
+];
+
+/** The tabs of window 1 for save-window (`?highlight` marks two of them, so only those are saved). */
+const hl = location.search.includes('highlight');
+const T = (id: number, url: string, title: string, extra: Record<string, unknown> = {}) => ({
+  id, windowId: 1, index: id - 10, url, title, active: id === 10, highlighted: hl ? id === 11 || id === 12 : id === 10, groupId: -1, ...extra,
+});
+(globalThis as any).__tabs ??= [
+  T(10, 'about:blank', 'New Tab'),
+  T(11, 'https://example.com/a', 'Alpha', { groupId: 5 }),
+  T(12, 'https://example.com/b', 'Beta', { groupId: 5 }),
+  T(13, 'https://example.com/c', 'Gamma'),
+  T(14, 'https://example.com/c', 'Gamma again'),
+  T(15, 'https://example.com/d', 'Delta', { groupId: 6 }),
+  T(16, 'https://yazi-rs.github.io', 'yazi'),
+  ...(isChrome ? [] : [T(17, 'https://example.com/e', 'Epsilon', { cookieStoreId: 'firefox-container-1' })]),
 ];
 
 const ext = {
@@ -150,6 +167,8 @@ const ext = {
     },
   },
   tabs: {
+    query: async ({ windowId }: { windowId?: number } = {}) => (globalThis as any).__tabs.filter((t: any) => windowId === undefined || t.windowId === windowId),
+    remove: async (ids: unknown) => calls.push(['tabs.remove', ids]),
     update: async (id: number, p: unknown) => calls.push(['tabs.update', id, p]),
     create: async (p: unknown) => {
       calls.push(['tabs.create', p]);
@@ -161,6 +180,7 @@ const ext = {
     },
   },
   tabGroups: {
+    get: async (id: number) => ({ id, title: id === 5 ? 'work' : '' }),
     query: async ({ windowId }: { windowId?: number } = {}) =>
       windowId === 2
         ? [{ id: 8, title: 'reading', color: 'green', windowId: 2 }]

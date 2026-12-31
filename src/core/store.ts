@@ -303,6 +303,18 @@ export class Store {
     });
   }
 
+  /**
+   * Save a window's tabs: every entry gets its complete tag list (see `planSessionSave`). Entries are created in
+   * tab order, so a new session folder ends up in tab order natively. One batch, so one order write.
+   */
+  saveSession(entries: { url: string; title: string; tags: TagPath[] }[]): Promise<OpResult> {
+    const label = `save ${plural(entries.length, 'tab')}`;
+    return this.itemOp(label, entries.map((e) => e.url), async () => {
+      for (const e of entries) await this.setItemTags(e.url, e.title, e.tags);
+      return [];
+    });
+  }
+
   // ---------------------------------------------------------------- tag ops
 
   private requireTag(path: TagPath, mutable = true): TagNode {

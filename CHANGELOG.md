@@ -3,6 +3,28 @@
 All notable changes to romeli. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - unreleased
+
+### Added
+
+- Save a window as a session (#11). A new global shortcut, `Ctrl+Shift+W` (macOS) / `Alt+Shift+W`, bookmarks the tabs of
+  the current window under `sessions/<name>`, the name prefilled with the date and time (`2026-12-30-1530`). A second
+  field adds extra tags to every tab. Highlighted tabs only, if several are. Tabs that are already bookmarked keep their
+  tags and gain the session tag; unsaveable pages (`about:`, `chrome:`, extension pages) are skipped and counted.
+  `Alt+C` / `⌥C` in the form toggles closing the saved tabs afterwards (asks y/N first).
+- `gs` (`goSessions`) goes to `sessions/`.
+- Tab groups (both browsers) and containers (Firefox) are saved as reserved sub-tags of the session
+  (`sessions/foo/_group_<name>`, `sessions/foo/_container_<name>`), drawn in a new theme role, `tag-marker`.
+- Anything inside the top-level `sessions/` folder behaves as a session, whatever its name (`sessions/` itself doesn't).
+  Opening one with `O`, `Shift+Enter`, or on a selection inside it reopens it in a fresh window in the saved tab order,
+  with groups recreated and container tabs back in their container. The `O` menu starts on "new window"; picking
+  anything else opens the plain way. Opening a session tag with `O` includes its sub-tags.
+
+### Changed
+
+- Chrome now requires the `tabs` permission (to read all tabs of a window). Chrome testers have to reload the new zip and
+  accept the new "read your browsing history" prompt. Firefox already had it.
+
 ## [0.6.0] - 2026-12-30
 
 ### Added

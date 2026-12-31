@@ -2,6 +2,7 @@
 // pages against the real bookmarks/storage/windows APIs (puppeteer can't do this for Firefox).
 // Usage: npm run build:chrome && node harness/real-chrome.mjs [outdir] [--record]
 //   --record rewrites tests/fixtures/chrome-bookmarks.json from this Chrome's behaviour.
+import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -266,6 +267,66 @@ const tracked = await worker.evaluate(async () => {
 log('tracked windows:', tracked);
 check(tracked.recent[0] === tracked.b && tracked.recent[1] === tracked.a, 'focused normal windows are tracked, most recent first');
 check(tracked.popupIds.length > 0 && !tracked.recent.some((id) => tracked.popupIds.includes(id)), "romeli's popup is not tracked");
+
+// 4c. Save a window as a session, then reopen it. (The save-window command can't be pressed from puppeteer, so use the
+// runtime message the background also handles.) Real windows, tab groups, tab ids and bookmarks.
+const server = createServer((_, res) => res.end('<title>ok</title>ok')).listen(0, '127.0.0.1');
+await new Promise((r) => server.once('listening', r));
+const origin = `http://127.0.0.1:${server.address().port}`;
+const sUrls = [1, 2, 3, 4].map((n) => `${origin}/s${n}`);
+const made = await worker.evaluate(async (urls) => {
+  const w = await chrome.windows.create({ type: 'normal', url: [...urls, 'about:blank'], focused: true });
+  const tabs = (await chrome.tabs.query({ windowId: w.id })).sort((a, b) => a.index - b.index);
+  const gid = await chrome.tabs.group({ tabIds: [tabs[0].id, tabs[1].id], createProperties: { windowId: w.id } });
+  await chrome.tabGroups.update(gid, { title: 'work' });
+  return { windowId: w.id, tabIds: tabs.map((t) => t.id) };
+}, sUrls);
+await sleep(800);
+await page.evaluate(() => chrome.runtime.sendMessage({ type: 'save-window' }));
+const saveTarget = await browser.waitForTarget((t) => t.url().endsWith('/ui/session/index.html'), { timeout: 8000 });
+const savePage = await saveTarget.page();
+await sleep(1200);
+const saveSummary = await savePage.$eval('.summary', (e) => e.textContent.trim()).catch(() => null);
+const saveBody = await savePage.$eval('.form', (e) => e.textContent).catch(() => '');
+log('save form:', saveSummary);
+check(saveSummary?.startsWith('5 tabs') && saveSummary.includes('4 new') && saveSummary.includes('1 skipped'), `save-window reads the real window: ${saveSummary}`);
+check(saveBody.includes('groups: work'), 'the real tab group is read');
+const sessionName = await savePage.$eval('input[placeholder^="name"]', (i) => i.value);
+const sessionTag = `sessions/${sessionName}`;
+await savePage.screenshot({ path: `${out}/real-session-form.png` });
+await savePage.keyboard.down(process.platform === 'darwin' ? 'Meta' : 'Control');
+await savePage.keyboard.press('Enter');
+await savePage.keyboard.up(process.platform === 'darwin' ? 'Meta' : 'Control');
+await sleep(1500);
+const savedAt = await Promise.all(sUrls.map(locations));
+log('saved:', savedAt);
+check(JSON.stringify(savedAt) === JSON.stringify([[`${sessionTag}/_group_work`], [`${sessionTag}/_group_work`], [sessionTag], [sessionTag]]), 'tabs are bookmarked under the session tag and its group marker');
+const stillOpen = await worker.evaluate(async (id) => (await chrome.tabs.query({ windowId: id })).length, made.windowId);
+check(stillOpen === 5, 'saving without the close toggle leaves the tabs open');
+await worker.evaluate((id) => chrome.windows.remove(id), made.windowId);
+
+// reopen: O → Enter on the session tag
+await page.bringToFront();
+await key('g', 's'); // gs: go to sessions/
+await goTo(sessionName);
+await sleep(300);
+const winsBefore = await worker.evaluate(async () => (await chrome.windows.getAll({ windowTypes: ['normal'] })).map((w) => w.id));
+await key('O', 'Enter');
+await sleep(1500);
+const reopened = await worker.evaluate(async (before) => {
+  const wins = (await chrome.windows.getAll({ windowTypes: ['normal'], populate: true })).filter((w) => !before.includes(w.id));
+  const w = wins[0];
+  const groups = w ? await chrome.tabGroups.query({ windowId: w.id }) : [];
+  const tabs = (w?.tabs ?? []).sort((a, b) => a.index - b.index);
+  return { windows: wins.length, urls: tabs.map((t) => t.url ?? t.pendingUrl), grouped: tabs.map((t) => (t.groupId >= 0 ? groups.find((g) => g.id === t.groupId)?.title : null)), id: w?.id };
+}, winsBefore);
+log('reopened:', reopened);
+check(reopened.windows === 1, 'a fresh window opens');
+check(JSON.stringify(reopened.urls) === JSON.stringify(sUrls), `the session reopens in the window's tab order: ${JSON.stringify(reopened.urls)}`);
+check(JSON.stringify(reopened.grouped) === JSON.stringify(['work', 'work', null, null]), `the work group is recreated with its two tabs: ${JSON.stringify(reopened.grouped)}`);
+await page.screenshot({ path: `${out}/real-session-browse.png` });
+if (reopened.id) await worker.evaluate((id) => chrome.windows.remove(id), reopened.id);
+server.close();
 
 // 5. Options page: read-only shortcuts.
 await page.goto(`${base}/ui/options/index.html`);

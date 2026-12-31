@@ -50,6 +50,7 @@ Some things to note:
 |---|---|
 | `Ctrl+Shift+M` (macOS) · `Alt+Shift+M` | Open the browser (also the toolbar button); if the current page is bookmarked, jump to its primary tag |
 | `Ctrl+Shift+B` (macOS) · `Alt+Shift+B` | Bookmark the current page (opens edit mode if already bookmarked) |
+| `Ctrl+Shift+W` (macOS) · `Alt+Shift+W` | Save this window's tabs as a [session](#sessions) |
 
 The browser picks the macOS or Windows/Linux default automatically on install. In Firefox, change them in romeli's
 settings page (press *record*, then the combination) or `about:addons → ⚙ → Manage Extension Shortcuts`. Chrome
@@ -77,6 +78,34 @@ Choices adjust each other rather than failing: a group or container needs a tab 
 still works). Without a normal browser window left, the pages open in a new one. The old plain "new tab, stay in
 romeli" is the `openNew` action, unbound by default.
 
+### Sessions
+
+`Ctrl+Shift+W` (macOS) / `Alt+Shift+W` saves the tabs of the window you were in as bookmarks. Every session lives
+under the top-level `sessions/` tag, and `gs` jumps there. The form has a *session* name, prefilled with the date and time
+(`2026-12-30-1530`), which becomes `sessions/2026-12-30-1530`; call it `foo` and it's `sessions/foo`, or `work/foo` for
+`sessions/work/foo`. A *tags* field adds optional extra tags to every tab. If several tabs are highlighted
+(`Cmd`/`Shift`-click) only those are saved. The form shows how many tabs are new, already bookmarked (they keep their
+other tags and just gain the session tag) and skipped (`about:`, `chrome:`, extension pages and other non-web
+addresses), plus the tab groups and containers it found. `Enter` moves between the fields, `⌘Enter` / `Ctrl+Enter`
+saves, `Esc` cancels, `⌥C` / `Alt+C` toggles *close the saved tabs afterwards* (remembered; it asks y/N first and names
+the tabs that aren't saved and so stay open). Saving can't be undone from romeli's `u` (it's a separate window); delete
+the session tag instead.
+
+A tab in a tab group, or in a Firefox container, is saved under a reserved sub-tag of the session:
+`sessions/foo/_group_work`, `sessions/foo/_container_Shopping` (`,` and `/` in names become `;` and `|`; an untitled group is
+`_group_untitled`). Plain tabs sit directly in `sessions/foo`. They are ordinary tags, drawn in their own colour.
+
+Anything inside `sessions/` behaves as a session, whatever its name; `sessions/` itself doesn't, and neither does a
+`sessions` folder anywhere else. Opening one (`O`, `Shift+Enter`, or `o`/`Enter` on a selection inside it) reopens
+everything under it, sub-tags included, **in a fresh window**, in the order the tabs were saved, each group recreated
+(tabs sharing a name share one new group) and each container tab back in its container (Firefox; a container that no
+longer exists is skipped with a warning). In the `O` menu *new window* is preselected; choosing anything else (the
+current window, a group, a container) opens the pages the plain way and ignores the markers. Opening a single item on
+its own never uses them. Group colours and collapsed state aren't saved.
+
+Chrome needs the `tabs` permission for this (to read the other tabs' addresses and titles), which adds a "read your
+browsing history" line to its install prompt.
+
 ### Browser keys (all remappable in settings)
 
 | Keys | Action |
@@ -84,7 +113,7 @@ romeli" is the `openNew` action, unbound by default.
 | `h j k l`, arrows | parent / down / up / enter tag or open item (an item opens in the current tab and the page gets focus) |
 | `gg` `G` `C-u` `C-d` `C-b` `C-f` | top / bottom / half page / page |
 | `H` `L` | back / forward in history |
-| `gh` `gb` `gm` | top level / `toolbar/` / `menu/` (Firefox only) |
+| `gh` `gb` `gm` `gs` | top level / `toolbar/` / `menu/` (Firefox only) / `sessions/` |
 | `g[` `g]` | on an item: go to its previous / next tag (wraps around) |
 | `o` | open in current tab, keep focus on romeli (on a tag: enter) |
 | `Enter` | open in current tab, focus it and close romeli (on a tag: enter) |
@@ -178,7 +207,7 @@ Signed in to Chrome without full sync, romeli manages the bookmarks stored in yo
 
 **Chrome Web Store checklist**: `npm run package:chrome` and upload the zip; listing text and screenshots; privacy
 tab: no data collected, permission justifications for `bookmarks` (the extension's purpose), `storage` (settings,
-tag order), `activeTab` (read the current page's URL/title when you bookmark it), `favicon` (show site icons),
+tag order), `activeTab` (read the current page's URL/title when you bookmark it), `tabs` (read every tab's URL/title when you save a window as a session), `tabGroups` (read and recreate tab groups), `favicon` (show site icons),
 `clipboardWrite` (copy URL/title/path).
 
 Source layout: `src/core` holds all semantics (pure, browser-agnostic, tested against an in-memory bookmarks mock
