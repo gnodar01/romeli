@@ -117,6 +117,11 @@ ImageMagick: `compare -metric AE before.png after.png /dev/null` prints 0 when t
 - **Item identity is the exact URL.** A tag holds an item once: duplicate copies in one folder show as one entry,
   `Item.tags` lists each path once (`copies` keeps them all), and the launch "tidy up" prompt (with folder-name
   normalization, same `askNormalize` flag) offers `mergeDuplicates`, keeping the oldest copy.
+- **Same-named sibling folders are one tag.** The browsers allow them (an HTML import into a profile that has the folders
+  does it). `Model.fill` merges them into one `TagNode` whose `ids` lists every native folder (`id` is the first, where
+  new content goes); without that, the duplicate paths/keys froze the UI. Every op that changes a folder (rename, move,
+  delete, remove-empty, normalize) must act on all `ids`. The launch prompt also offers `mergeDuplicateFolders`
+  (contents move into the first folder, recursively; undo recreates the folders and maps ids that changed).
 - **Tag order:** copies are ordered by `dateAdded` ascending, and the oldest copy is primary (the item's "real" location). Only orders that differ from that are stored as overrides, keyed by URL with tag-path keys. Renaming or moving a tag must rewrite the overrides (`rewriteOrders`, `normalizeNames`).
 - **Redundancy is collapsed:** adding a descendant tag replaces its ancestor in place, and adding an ancestor of an existing tag is a no-op with a warning.
 - **`d` vs `D`:** `d` on an item removes that one copy, and removing the last copy deletes the bookmark. `D` removes every copy.

@@ -36,6 +36,7 @@
   let recordingCmd = $state<string | null>(null);
   let badTags = $state<{ path: string; name: string }[]>([]);
   let dups = $state<{ path: string; title: string }[]>([]);
+  let dupFolders = $state<{ path: string; n: number }[]>([]);
   let keysJson = $state('');
   /** What the last keys import ignored or expects not to work on this OS. */
   let importNotes = $state<string[]>([]);
@@ -61,6 +62,7 @@
   async function loadBadTags() {
     await store.load();
     badTags = store.unnormalizedTags().map((t) => ({ path: formatPath(t.path), name: t.name }));
+    dupFolders = store.duplicateFolders().map((t) => ({ path: formatPath(t.path), n: t.ids.length }));
     dups = store.duplicateCopies().map((c) => ({ path: formatPath(c.tag.path), title: c.title || c.url }));
   }
 
@@ -190,6 +192,16 @@
       const { entry } = await store.normalizeNames();
       await loadBadTags();
       flash(entry ? entry.label : 'nothing to normalize');
+    } catch (e) {
+      flash((e as Error).message, true);
+    }
+  }
+
+  async function mergeFolders() {
+    try {
+      const { entry } = await store.mergeDuplicateFolders();
+      await loadBadTags();
+      flash(entry ? entry.label : 'nothing to merge');
     } catch (e) {
       flash((e as Error).message, true);
     }
@@ -342,6 +354,21 @@
       </div>
     {:else}
       <p class="ok">all folder names are clean</p>
+    {/if}
+    <p class="dim">
+      The browser lets two folders with the same name sit side by side (importing bookmarks can do that). romeli shows
+      them as one tag; merging moves everything into the first and removes the rest. From here it can't be undone;
+      from the prompt in the browser, <code>u</code> undoes it.
+    </p>
+    {#if dupFolders.length}
+      <div class="bad scroll">
+        {#each dupFolders as d}<div>{d.path} <span class="dim">·</span> {d.n} folders</div>{/each}
+      </div>
+      <div class="toolbar">
+        <button onclick={mergeFolders}>merge {plural(dupFolders.length, 'tag')}</button>
+      </div>
+    {:else}
+      <p class="ok">no same-named folders</p>
     {/if}
     <p class="dim">
       A folder can hold the same bookmark twice; romeli shows it once. Merging removes the extra copies and keeps

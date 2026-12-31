@@ -22,6 +22,13 @@ versions follow [Semantic Versioning](https://semver.org/).
     `_group_` / `_container_` marker tags are folded away in markdown and the web page.
   - New action `exportView`, bound to `E` by default.
 
+### Fixed
+
+- Two folders with the same name side by side (the browsers allow it, and importing a bookmarks file into a profile that
+  already has those folders makes it) no longer freeze romeli. They show as one tag holding both folders' contents, and
+  the launch tidy-up prompt (and Settings) offers to merge them into one folder, subfolders included (`u` undoes it).
+  Renaming, moving and deleting such a tag act on every folder.
+
 ## [0.8.0] - 2026-12-31
 
 ### Added

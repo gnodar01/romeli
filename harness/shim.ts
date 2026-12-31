@@ -39,6 +39,16 @@ await api.create({ parentId: [...api.nodes.values()].find((n) => n.title === 'te
 // a duplicate copy in one folder (shown once; the launch prompt offers to merge it)
 await api.create({ parentId: [...api.nodes.values()].find((n) => n.title === 'kernel')!.id, title: 'kernel.org', url: 'https://kernel.org' });
 
+// `?dupfolders`: two folders with one name side by side, as importing a bookmarks file twice makes (shown as one tag; the launch prompt offers to merge them)
+if (location.search.includes('dupfolders')) {
+  const other = [...api.nodes.values()].find((n) => n.title === 'linux')!.parentId!;
+  for (const extra of ['one', 'two']) {
+    const f = await api.create({ parentId: other, title: 'mystuff' });
+    await api.create({ parentId: f.id, title: 'Hacker News', url: 'https://news.ycombinator.com' });
+    await api.create({ parentId: f.id, title: `only ${extra}`, url: `https://${extra}.example` });
+  }
+}
+
 const onCreated = event(), onRemoved = event(), onChanged = event(), onMoved = event(), storageChanged = event();
 const onChildrenReordered = event(), onImportEnded = event(), onMessage = event();
 /** Lets drive scripts send a runtime message, as the background does. */
