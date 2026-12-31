@@ -253,6 +253,10 @@ drives the real extension on real bookmarks (`harness/real-chrome.mjs`); install
   are parsed as tags.
 * A folder can hold the same URL twice; romeli shows it once (a tag holds an item once). The same launch prompt
   offers to merge such duplicates, keeping the oldest copy (undoable with `u`); the settings page has a *merge* button.
+* The browsers also allow two folders with the same name side by side (importing a bookmarks file into a profile
+  that already has those folders does it). romeli shows them as one tag holding both folders' contents, so nothing
+  locks up; the same launch prompt offers to merge them into the first folder (subfolders merge in turn, undoable
+  with `u`), and the settings page has a *merge* button. Declining only changes how it is stored, not what you see.
 * Favicons: Firefox doesn't expose its icon cache, so romeli captures them from your tabs (when you bookmark or
   visit a bookmarked page). Chrome serves its cached icons directly. Nothing is fetched from the network.
 * On Linux/Windows `Ctrl+W` is reserved by Firefox and closes the window; use `Ctrl+Backspace` in the tag field there.

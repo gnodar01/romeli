@@ -3,6 +3,11 @@ import { EMPTY_LAYOUT, type BNode, type RootLayout, type TagPath } from './types
 
 export interface TagNode {
   id: string;
+  /**
+   * Every native folder this tag is made of: `[id]`, or more when same-named sibling folders (which the
+   * browsers allow) were merged into one tag. `id` is the first, the one new content goes into.
+   */
+  ids: string[];
   name: string;
   path: TagPath;
   key: string;
@@ -89,6 +94,7 @@ export class Model {
   private makeTag(node: BNode, name: string, path: TagPath, parent: TagNode | null, fixed: boolean): TagNode {
     const tag: TagNode = {
       id: node.id,
+      ids: [node.id],
       name,
       path,
       key: pathKey(path),
@@ -123,8 +129,17 @@ export class Model {
       } else {
         // A top-level folder shadowed by a special tag name is still reachable, just renamed in display.
         const name = isRoot && this.reserved.has(child.title) ? `${child.title}~` : child.title;
-        const sub = this.makeTag(child, name, [...tag.path, name], tag, false);
-        tag.tags.push(sub);
+        // Two folders with one name side by side are one tag, holding both folders' contents.
+        let sub = tag.tags.find((t) => t.name === name);
+        if (sub) {
+          sub.ids.push(child.id);
+          sub.dateAdded = Math.min(sub.dateAdded, child.dateAdded ?? sub.dateAdded);
+          sub.dateModified = Math.max(sub.dateModified, child.dateGroupModified ?? child.dateAdded ?? 0);
+          this.tagsById.set(child.id, sub);
+        } else {
+          sub = this.makeTag(child, name, [...tag.path, name], tag, false);
+          tag.tags.push(sub);
+        }
         this.fill(sub, child, false);
       }
     }
@@ -153,6 +168,11 @@ export class Model {
     };
     walk(tag);
     return out;
+  }
+
+  /** Tags made of several same-named native folders (see `TagNode.ids`). */
+  duplicateFolders(): TagNode[] {
+    return this.allTags().filter((t) => t.ids.length > 1);
   }
 
   allTags(): TagNode[] {

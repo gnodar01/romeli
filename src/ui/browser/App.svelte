@@ -224,11 +224,12 @@
     window.close();
   }
 
-  /** Once per launch: offer to rename folders containing the tag separators and merge duplicate copies. */
+  /** Once per launch: offer to rename folders containing the tag separators, merge same-named folders and merge duplicate copies. */
   async function offerTidy() {
     const bad = store.unnormalizedTags();
     const dups = store.duplicateCopies();
-    if ((!bad.length && !dups.length) || !settings.askNormalize || overlays.open || form) return;
+    const folders = store.duplicateFolders();
+    if ((!bad.length && !dups.length && !folders.length) || !settings.askNormalize || overlays.open || form) return;
     const list = <T,>(xs: T[], line: (x: T) => ConfirmLine): ConfirmLine[] => [
       ...xs.slice(0, 8).map(line),
       ...(xs.length > 8 ? [`… and ${xs.length - 8} more`] : []),
@@ -241,6 +242,14 @@
         ...list(bad, (t) => ({ text: `▸ ${formatPath(t.path)}`, sub: `→ ${normalizeName(t.name)}/` })),
       );
     }
+    if (folders.length) {
+      lines.push(
+        ...(lines.length ? ['\u00a0'] : []),
+        `${plural(folders.length, 'tag')} ${folders.length === 1 ? 'is' : 'are'} several folders with the same name side by side.`,
+        'Merge each into one folder holding everything?  (u undoes)',
+        ...list(folders, (t) => ({ text: `▸ ${formatPath(t.path)}`, sub: `${t.ids.length} folders` })),
+      );
+    }
     if (dups.length) {
       lines.push(
         ...(lines.length ? ['\u00a0'] : []),
@@ -250,7 +259,7 @@
       );
     }
     if (await overlays.confirm('Tidy up bookmarks', lines)) {
-      await run(async () => [await store.normalizeNames(), await store.mergeDuplicates()]);
+      await run(async () => [await store.normalizeNames(), await store.mergeDuplicateFolders(), await store.mergeDuplicates()]);
     } else {
       settings = await saveSettings({ askNormalize: false });
       say("ok, won't ask again · tidy up any time from settings", 'warn');

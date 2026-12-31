@@ -11,7 +11,7 @@ import {
   removeTag,
   replaceTag,
 } from './tags';
-import type { BookmarksApi, RootResolver, TagPath } from './types';
+import type { BNode, BookmarksApi, RootResolver, TagPath } from './types';
 
 /** Everything needed to recreate an item. `tags: []` means the item did not exist. */
 export interface ItemSnapshot {
@@ -329,7 +329,7 @@ export class Store {
     for (const p of [...paths].sort((a, b) => b.length - a.length)) {
       const t = this.model.tag(p);
       if (t && !t.fixed && !t.tags.length && !t.copies.length) {
-        await this.api.remove(t.id);
+        for (const id of t.ids) await this.api.remove(id);
         await this.reload();
       }
     }
@@ -382,7 +382,7 @@ export class Store {
     const to = [...parent.path, name];
     const apply = async (from: TagPath, dest: TagPath, title: string) => {
       await this.reload();
-      await this.api.update(this.requireTag(from).id, { title });
+      for (const id of this.requireTag(from).ids) await this.api.update(id, { title });
       await this.rebaseRefs(from, dest);
     };
     await apply(path, to, name);
@@ -408,7 +408,8 @@ export class Store {
       await this.reload();
       const t = this.requireTag(from);
       const target = await this.ensureTag(parent);
-      await this.withIndex(index, (i) => this.api.move(t.id, { parentId: target.id, index: i }));
+      // A tag made of several same-named folders moves as all of them; the position is the first one's.
+      for (const [n, id] of t.ids.entries()) await this.withIndex(n ? undefined : index, (i) => this.api.move(id, { parentId: target.id, index: i }));
       await this.rebaseRefs(from, [...parent, t.name]);
     };
     await apply(path, dest);
@@ -478,7 +479,7 @@ export class Store {
           await this.setItemTags(url, item.title, rest.length ? rest : [[]]);
         }
         const t = this.model.tag(path);
-        if (t) await this.api.removeTree(t.id);
+        if (t) for (const id of t.ids) await this.api.removeTree(id);
         await this.reload();
       });
     const before = urls.map((u) => this.snapshot(u));
@@ -514,7 +515,7 @@ export class Store {
     await this.reload();
     const bad = this.unnormalizedTags();
     if (!bad.length) return { warnings: [] };
-    const renames = bad.map((t) => ({ id: t.id, from: t.name, to: normalizeName(t.name) }));
+    const renames = bad.flatMap((t) => t.ids.map((id) => ({ id, from: t.name, to: normalizeName(t.name) })));
     const savedOrders = new Map(this.overrides);
     const keyMap = (fn: (r: (typeof renames)[number]) => [string, string]) => {
       const byId = new Map(renames.map((r) => [r.id, fn(r)]));
@@ -545,6 +546,89 @@ export class Store {
         label: `normalize ${plural(renames.length, 'tag name')}`,
         undo: () => apply(false),
         redo: () => apply(true),
+      },
+    };
+  }
+
+  /** Tags that are several same-named folders in the browser (it allows that; romeli shows them as one tag). */
+  duplicateFolders(): TagNode[] {
+    return this.model.duplicateFolders();
+  }
+
+  /**
+   * Fold same-named sibling folders into the first of them: its contents (bookmarks and subfolders, in
+   * order) move to the end of it and the emptied folder is removed, repeating down the tree since merged
+   * subfolders can collide in turn. Bookmarks that end up twice in one folder are left to `mergeDuplicates`.
+   * Undo recreates the folders and moves everything back.
+   */
+  async mergeDuplicateFolders(): Promise<OpResult> {
+    type Child = { id: string; index: number; url?: string; title: string };
+    type Step = { id: string; keepId: string; parentId: string; index: number; title: string; children: Child[] };
+    let steps: Step[] = [];
+    const find = (nodes: BNode[], id: string): BNode | undefined => {
+      for (const n of nodes) {
+        if (n.id === id) return n;
+        const hit = find(n.children ?? [], id);
+        if (hit) return hit;
+      }
+    };
+    const apply = async (): Promise<Step[]> => {
+      const done: Step[] = [];
+      await this.reload();
+      for (let guard = 0; guard < 10_000; guard++) {
+        const tag = this.model.duplicateFolders()[0]; // parents come before their subtags
+        if (!tag) break;
+        const tree = await this.api.getTree();
+        const [keep, ...extras] = tag.ids;
+        for (const id of extras) {
+          const node = find(tree, id);
+          if (!node) continue;
+          const step: Step = { id, keepId: keep, parentId: node.parentId!, index: node.index ?? 0, title: node.title, children: [] };
+          for (const child of node.children ?? []) {
+            step.children.push({ id: child.id, index: child.index ?? 0, url: child.url, title: child.title });
+            await this.api.move(child.id, { parentId: keep });
+          }
+          await this.api.remove(id);
+          done.push(step);
+        }
+        await this.reload();
+      }
+      return done;
+    };
+    steps = await apply();
+    if (!steps.length) return { warnings: [] };
+    return {
+      warnings: [],
+      entry: {
+        label: `merge ${plural(steps.length, 'duplicate folder')}`,
+        undo: async () => {
+          await this.reload();
+          // Newest first, so a folder's parent exists again before it is recreated; ids made new by recreating are mapped.
+          const made = new Map<string, string>();
+          const real = (id: string) => made.get(id) ?? id;
+          for (const step of [...steps].reverse()) {
+            const folder = await this.withIndex(step.index, (i) => this.api.create({ parentId: real(step.parentId), title: step.title, index: i }));
+            made.set(step.id, folder.id);
+            const tree = await this.api.getTree();
+            const keepNode = find(tree, real(step.keepId));
+            const taken = new Set(step.children.map((c) => real(c.id)));
+            for (const c of [...step.children].sort((a, b) => a.index - b.index)) {
+              let id = real(c.id);
+              if (!find(tree, id)) {
+                // A bookmark `mergeDuplicates` removed and its undo recreated has a new id: take that one.
+                const again = c.url === undefined ? undefined : (keepNode?.children ?? []).find((n) => n.url === c.url && n.title === c.title && !taken.has(n.id));
+                if (!again) continue;
+                id = again.id;
+                taken.add(id);
+              }
+              await this.withIndex(c.index, (i) => this.api.move(id, { parentId: folder.id, index: i }));
+            }
+          }
+          await this.reload();
+        },
+        redo: async () => {
+          steps = await apply();
+        },
       },
     };
   }
