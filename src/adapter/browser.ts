@@ -1,4 +1,5 @@
 import { OrderStore } from '../core/order';
+import type { RestoreEntry, TabInfo } from '../core/session';
 import { Store } from '../core/store';
 import { ViewStore } from '../core/views/store';
 import type { BookmarksApi, KVStore } from '../core/types';
@@ -70,10 +71,12 @@ export interface Settings {
   askNormalize: boolean;
   /** What actions that close romeli after opening a page do: keep the session for next time, or quit and forget it. */
   closeBehavior: 'persist' | 'quit';
+  /** In the save-window form: close the saved tabs once they're bookmarked. */
+  closeAfterSave: boolean;
   bindings: Partial<Record<string, string[]>>;
 }
 
-export const DEFAULT_SETTINGS: Settings = { sort: 'alpha', reverse: false, tagsFirst: true, askNormalize: true, closeBehavior: 'persist', bindings: {} };
+export const DEFAULT_SETTINGS: Settings = { sort: 'alpha', reverse: false, tagsFirst: true, askNormalize: true, closeBehavior: 'persist', closeAfterSave: false, bindings: {} };
 
 export async function loadSettings(): Promise<Settings> {
   const { settings } = await ext.storage.sync.get('settings');
@@ -339,3 +342,106 @@ export async function openUrls(urls: string[], opts: OpenOpts): Promise<string[]
 
 /** Open one URL and focus it (the search prompt's Shift+Enter). */
 export const openUrl = (url: string, where: 'current' | 'new') => openUrls([url], { where, focus: true });
+
+// ------------------------------------------------------------------ sessions
+
+/** A window's tabs as `save-window` found them: the highlighted ones if several are, else all of them. */
+export interface WindowSnapshot {
+  windowId: number;
+  /** True when only the highlighted tabs were taken. */
+  highlighted: boolean;
+  /** In tab order; `ref` is the tab id. */
+  tabs: TabInfo[];
+}
+
+const PENDING_KEY = 'pendingSave';
+
+/** Read the tabs of the most recently focused normal window (a Firefox/Chrome group's title and a container's name included). */
+export async function snapshotWindow(): Promise<WindowSnapshot | undefined> {
+  const windowId = (await activeNormalTab().catch(() => undefined))?.windowId;
+  if (windowId === undefined) return undefined;
+  const all = (await ext.tabs.query({ windowId })).sort((a, b) => a.index - b.index);
+  const marked = all.filter((t) => t.highlighted);
+  const highlighted = marked.length > 1;
+  const picked = highlighted ? marked : all;
+  const containers = new Map(((await platform.containers?.list().catch(() => [])) ?? []).map((c) => [c.id, c.name]));
+  const titles = new Map<number, string>();
+  for (const id of new Set(picked.map((t) => (t as { groupId?: number }).groupId))) {
+    if (id === undefined || id < 0) continue;
+    titles.set(id, (await ext.tabGroups?.get(id).catch(() => undefined))?.title ?? '');
+  }
+  const tabs = picked.map((t): TabInfo => {
+    const gid = (t as { groupId?: number }).groupId;
+    return {
+      ref: t.id!,
+      url: t.url ?? '',
+      title: t.title ?? '',
+      group: gid !== undefined && titles.has(gid) ? titles.get(gid) : undefined,
+      container: t.cookieStoreId ? containers.get(t.cookieStoreId) : undefined,
+    };
+  });
+  return { windowId, highlighted, tabs };
+}
+
+/** Hand a snapshot from the background to the save-window popup (`storage.session`; URL lists are too long for a query string). */
+export const setPendingWindow = (snap: WindowSnapshot | undefined) =>
+  snap ? ext.storage.session.set({ [PENDING_KEY]: snap }) : ext.storage.session.remove(PENDING_KEY);
+
+/** The snapshot for the save-window popup. Left in place, so reloading the popup still works; the next shortcut overwrites it. */
+export async function readPendingWindow(): Promise<WindowSnapshot | undefined> {
+  return (await ext.storage.session.get(PENDING_KEY))[PENDING_KEY] as WindowSnapshot | undefined;
+}
+
+export const closeTabs = (ids: number[]) => (ids.length ? ext.tabs.remove(ids) : Promise.resolve());
+
+/**
+ * Reopen a session in a fresh window: tabs in order, each in its container, and one new group per distinct group
+ * name (a marker called "untitled" is a group without a title). A container that's gone is skipped with a warning.
+ */
+export async function openSession(entries: RestoreEntry[], focus: boolean): Promise<string[]> {
+  if (!entries.length) return [];
+  const warnings: string[] = [];
+  const ids = new Map(((await platform.containers?.list().catch(() => [])) ?? []).map((c) => [c.name, c.id]));
+  const missing = new Set<string>();
+  const storeOf = (name?: string) => {
+    if (!name) return undefined;
+    const id = ids.get(name);
+    if (!id && !missing.has(name)) {
+      missing.add(name);
+      if (platform.containers) warnings.push(`container "${name}" is gone; opened without it`);
+    }
+    return id;
+  };
+
+  const [first, ...rest] = entries;
+  const firstStore = storeOf(first.container);
+  const win =
+    (firstStore
+      ? await ext.windows.create({ url: first.url, focused: focus, cookieStoreId: firstStore } as browser.windows._CreateCreateData).catch(() => undefined)
+      : undefined) ?? (await ext.windows.create({ url: first.url, focused: focus }));
+  const windowId = win?.id;
+  const tabIds: (number | undefined)[] = [win?.tabs?.[0]?.id];
+  for (const e of rest) {
+    const props = { url: e.url, windowId, active: false };
+    const cookieStoreId = storeOf(e.container);
+    const made =
+      (cookieStoreId ? await ext.tabs.create({ ...props, cookieStoreId }).catch(() => undefined) : undefined) ?? (await ext.tabs.create(props));
+    tabIds.push(made?.id);
+  }
+
+  const groups = new Map<string, number[]>();
+  entries.forEach((e, i) => {
+    const id = tabIds[i];
+    if (e.group === undefined || id === undefined) return;
+    groups.set(e.group, [...(groups.get(e.group) ?? []), id]);
+  });
+  for (const [name, ids] of groups) {
+    try {
+      const id = await ext.tabs.group({ tabIds: ids, createProperties: { windowId } });
+      if (name !== 'untitled') await ext.tabGroups.update(id, { title: name });
+    } catch (e) {
+      warnings.push(`couldn't group the tabs: ${(e as Error).message}`);
+    }
+  }
+  return warnings;
+}

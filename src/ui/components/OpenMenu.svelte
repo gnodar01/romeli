@@ -11,6 +11,7 @@
     type Choice,
     type ContainerInfo,
     type MenuRow,
+    type Where,
     type WindowInfo,
   } from '../../adapter/openMenu';
   import type { GroupInfo } from '../../adapter/openTarget';
@@ -31,6 +32,7 @@
     defaultWindow,
     containers,
     name,
+    where,
     bindings,
     onDone,
   }: {
@@ -42,11 +44,13 @@
     containers: ContainerInfo[];
     /** Prefills the new group's name (the tag being opened). */
     name: string;
+    /** Where the menu starts (default: a new tab). A session opens in a new window. */
+    where?: Where;
     bindings: Bindings;
     onDone: (c: (Choice & { focus: boolean }) | null) => void;
   } = $props();
 
-  let st = $state(untrack(() => initialState(items, name, windows.length > 1 ? defaultWindow : undefined)));
+  let st = $state(untrack(() => initialState(items, name, windows.length > 1 ? defaultWindow : undefined, where)));
   const rows = $derived(menuRows({ items, groups, containers, windows }, st.window));
   let cursor = $state(untrack(() => menuRows({ items, groups, containers, windows }).findIndex((r) => r.key === 'where:tab')));
   let editing = $state(false);

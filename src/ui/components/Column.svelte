@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Favicons } from '../../adapter/browser';
   import { faviconFor } from '../../adapter/browser';
+  import { markerOf } from '../../core/session';
   import { findPositions, type Entry } from '../browser/view';
   import Highlight from './Highlight.svelte';
 
@@ -35,7 +36,7 @@
 <div class="column scroll" class:active bind:this={el}>
   {#each entries as e, i (e.key)}
     {@const m = mark(e, i) ?? ''}
-    <div class="row {e.kind} {m}" class:cursor={i === cursor}>
+    <div class="row {e.kind} {m}" class:cursor={i === cursor} class:marker={e.kind === 'tag' && !!markerOf(e.name)}>
       <span class="mark"></span>
       {#if e.kind === 'tag'}
         <span class="icon">{e.tag.fixed ? '◆' : '▸'}</span>
@@ -113,6 +114,10 @@
   }
   .tag .name {
     color: var(--tag);
+  }
+  .tag.marker .icon,
+  .tag.marker .name {
+    color: var(--tag-marker);
   }
   .row.sel .name {
     color: var(--selected);

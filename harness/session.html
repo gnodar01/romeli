@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><link rel="icon" href="data:," /><title>harness save window</title></head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      await import('./shim.ts');
+      // What the background does on the save-window command, then the popup itself.
+      const { snapshotWindow, setPendingWindow } = await import('../src/adapter/browser.ts');
+      await setPendingWindow(await snapshotWindow());
+      await import('../src/ui/session/main.ts');
+    </script>
+  </body>
+</html>

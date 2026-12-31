@@ -60,6 +60,7 @@ export const ROLE_GROUPS = {
     tag: role('tags (names, icons, chips, completions)', 'purple'),
     'tag-primary': role('primary tag chip', 'pink'),
     'tag-new': role('new tag (will be created)', 'orange'),
+    'tag-marker': role('session group & container tags', 'green'),
     url: role('URLs', 'cyan'),
     title: role('preview title', 'fg'),
     'line-bg': role('current line (inactive pane, menus)', 'cur'),

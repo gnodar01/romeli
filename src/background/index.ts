@@ -1,16 +1,17 @@
-import { activeNormalTab, rememberWindow, saveFavicon } from '../adapter/browser';
+import { activeNormalTab, rememberWindow, saveFavicon, setPendingWindow, snapshotWindow } from '../adapter/browser';
 import { platform } from '../platform';
 import { ext } from '../platform/ext';
 
-type Kind = 'browser' | 'create';
+type Kind = 'browser' | 'create' | 'session';
 
 const SIZES: Record<Kind, { width: number; height: number }> = {
   browser: { width: 1180, height: 700 },
   create: { width: 680, height: 420 },
+  session: { width: 680, height: 380 },
 };
 
 /**
- * Open (or focus) romeli's popup window. The create window is always reopened with fresh params.
+ * Open (or focus) romeli's popup window. The create and session windows are always reopened with fresh params.
  * Resolves to true when an already open browser window was focused instead.
  */
 async function openWindow(kind: Kind, query = ''): Promise<boolean> {
@@ -64,11 +65,18 @@ async function createBookmark() {
   await openWindow('create', `?${params}`);
 }
 
+/** Snapshot the window's tabs now (the popup steals focus), then open the save form. */
+async function saveWindow() {
+  await setPendingWindow(await snapshotWindow().catch(() => undefined));
+  await openWindow('session');
+}
+
 // ------------------------------------------------------------------ listeners
 
 ext.commands.onCommand.addListener((command) => {
   if (command === 'open-browser') void openBrowser();
   if (command === 'create-bookmark') void createBookmark();
+  if (command === 'save-window') void saveWindow();
 });
 
 ext.action.onClicked.addListener(() => void openBrowser());
@@ -89,6 +97,7 @@ ext.windows.onRemoved.addListener(async (id) => {
 platform.startBackground({ saveFavicon });
 
 ext.runtime.onMessage.addListener((msg: { type?: string; query?: string }) => {
+  if (msg?.type === 'save-window') return saveWindow();
   if (msg?.type === 'open-browser') return openWindow('browser', msg.query ?? '');
   if (msg?.type === 'open-create') return openWindow('create', msg.query ?? '');
   return undefined;

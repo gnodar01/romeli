@@ -56,8 +56,8 @@ export type MenuRow =
   | { key: string; kind: 'option'; section: Section; label: string; sub?: string; value: Where | GroupChoice | string }
   | { key: string; kind: 'text'; section: 'group'; label: string; value: 'new' };
 
-export const initialState = (items: number, name = '', window?: number): MenuState => ({
-  where: 'tab',
+export const initialState = (items: number, name = '', window?: number, where: Where = 'tab'): MenuState => ({
+  where,
   window,
   group: 'none',
   name,

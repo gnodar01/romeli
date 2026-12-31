@@ -53,6 +53,7 @@ export default defineConfig({
         background: r('src/background/index.ts'),
         browser: r('src/ui/browser/index.html'),
         create: r('src/ui/create/index.html'),
+        session: r('src/ui/session/index.html'),
         options: r('src/ui/options/index.html'),
       },
       output: {

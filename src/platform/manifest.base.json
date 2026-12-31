@@ -12,6 +12,10 @@
     "create-bookmark": {
       "suggested_key": { "default": "Alt+Shift+B", "mac": "MacCtrl+Shift+B" },
       "description": "Bookmark the current page with romeli"
+    },
+    "save-window": {
+      "suggested_key": { "default": "Alt+Shift+W", "mac": "MacCtrl+Shift+W" },
+      "description": "Save this window's tabs as a session with romeli"
     }
   }
 }

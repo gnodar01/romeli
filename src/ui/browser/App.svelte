@@ -13,6 +13,7 @@
     listTabGroups,
     listWindows,
     openUrl,
+    openSession,
     openUrls,
     type OpenOpts,
     saveSettings,
@@ -28,6 +29,7 @@
   import { fuzzyFilter } from '../../core/fuzzy';
   import { KeyResolver, MUTATING, bindingsFor, type Action, type Screen } from '../../core/keymap';
   import { Model, type TagNode } from '../../core/model';
+  import { SESSIONS_ROOT, isSessionPath, planRestore, type RestoreEntry } from '../../core/session';
   import { OpError, normalizeName, plural, type OpResult } from '../../core/store';
   import { deleteBackTag } from '../../core/complete';
   import { formatPath, formatTagList, isAncestor, parsePath, pathKey, samePath } from '../../core/tags';
@@ -414,11 +416,20 @@
    * `O`: the "open in…" menu. `name` prefills a new group's name. Null when cancelled; `focus` is Shift+Enter
    * (focus the page and close romeli).
    */
-  async function chooseTarget(urls: number, name: string) {
+  async function chooseTarget(urls: number, name: string, where?: 'window') {
     const groups = await listTabGroups();
     const { windows, defaultWindow } = await listWindows();
     const containers = (await platform.containers?.list()) ?? [];
-    return overlays.openMenu({ items: urls, groups, windows, defaultWindow, containers, name });
+    return overlays.openMenu({ items: urls, groups, windows, defaultWindow, containers, name, where });
+  }
+
+  /** A session scope (inside the top-level `sessions/`): what's under it reopens in a fresh window with its groups and containers. */
+  const sessionScope = (path: TagPath): TagNode | undefined => (isSessionPath(path) ? shown.tag(path) : undefined);
+
+  async function openSessionEntries(entries: RestoreEntry[], opts: { focus: boolean; close?: boolean }) {
+    if (entries.length > 10 && !(await overlays.confirm('Open tabs', [`Open ${entries.length} tabs in a new window?`]))) return;
+    for (const w of await openSession(entries, opts.focus)) say(w, 'warn');
+    if (opts.close) await (settings.closeBehavior === 'quit' ? closeQuit() : closeKeep());
   }
 
   // ------------------------------------------------------------------ actions
@@ -673,6 +684,9 @@
         return go(['toolbar']);
       case 'goMenu':
         return go(['menu']);
+      case 'goSessions':
+        if (!shown.tag([SESSIONS_ROOT])) return say('no sessions/ here: save a window with the save-window shortcut', 'warn');
+        return go([SESSIONS_ROOT]);
       case 'prevTagLocation':
       case 'nextTagLocation': {
         if (hovered?.kind !== 'item') return;
@@ -697,8 +711,23 @@
         const close = action === 'openClose' || action === 'openNewClose';
         const focus = close;
         const sel = itemRefs(targets());
-        /** `openIn` asks where first (one menu); cancelling opens nothing. */
-        const open = async (urls: string[], where: 'current' | 'new', name = '') => {
+        /**
+         * `openIn` asks where first (one menu); cancelling opens nothing. In a session scope the items reopen in a
+         * fresh window with their markers; the menu starts on "new window", and choosing anything else (another
+         * place, a group, a container) is an explicit override that ignores the markers.
+         */
+        const open = async (urls: string[], where: 'current' | 'new', name = '', scope?: TagNode) => {
+          if (scope) {
+            const only = new Set(urls);
+            const entries = planRestore(shown, scope).filter((en) => only.has(en.url));
+            if (action !== 'openIn') return openSessionEntries(entries, { focus, close });
+            const c = await chooseTarget(urls.length, name, 'window');
+            if (!c) return;
+            if (c.note) say(c.note, 'warn');
+            if (c.newWindow && !c.group && !c.container) return openSessionEntries(entries, { focus: c.focus, close: c.focus });
+            const { note: _, focus: f, ...opts } = c;
+            return openItems(urls, { ...opts, focus: f, close: f });
+          }
           if (action !== 'openIn') return openItems(urls, { where, focus, close });
           const c = await chooseTarget(urls.length, name);
           if (!c) return;
@@ -709,14 +738,15 @@
         };
         if (nav.selectedCount) {
           nav.clearSelection();
-          return open([...new Set(sel.map((r) => r.url))], 'new');
+          return open([...new Set(sel.map((r) => r.url))], 'new', formatPath(cur.path), sessionScope(cur.path));
         }
         if (e?.kind === 'item') return open([e.copy.url], inNew ? 'new' : 'current');
         if (e?.kind === 'tag') {
           if (!inNew) return go(e.tag.path);
-          const urls = e.tag.copies.map((c) => c.url);
-          if (!urls.length) return say('no items directly in this tag', 'warn');
-          return open(urls, 'new', formatPath(e.tag.path));
+          const scope = sessionScope(e.tag.path);
+          const urls = scope ? planRestore(shown, scope).map((en) => en.url) : e.tag.copies.map((c) => c.url);
+          if (!urls.length) return say(scope ? 'nothing in this session' : 'no items directly in this tag', 'warn');
+          return open(urls, 'new', formatPath(e.tag.path), scope);
         }
         return;
       }
