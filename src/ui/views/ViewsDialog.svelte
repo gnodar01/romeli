@@ -10,6 +10,7 @@
   import { ListNav, filterByName, pageRows } from '../lib/listNav.svelte';
   import { Flash, Overlays } from '../lib/overlays.svelte';
   import OverlayView from '../lib/OverlayHost.svelte';
+  import { pickExport, runExport } from '../lib/exportUi';
 
   /** `T`: pick views to open as read-only tabs. Owns its keys while open. */
   let {
@@ -37,6 +38,13 @@
         const ids = nav.targetKeys();
         if (ids.length) onOpen(ids);
         return;
+      }
+      case 'exportView': {
+        const picked = defs.views.filter((d) => nav.targetKeys().includes(d.id));
+        if (!picked.length) return;
+        return pickExport(overlays, picked.map((d) => d.name), (format, how) =>
+          void runExport({ model, defs, views: picked, format, how, say: flash.say }),
+        );
       }
       case 'help':
         return overlays.help(['dialog']);
@@ -72,7 +80,7 @@
       {#if flash.message}
         <span class="msg {flash.message.kind}">{flash.message.text}</span>
       {:else}
-        <span class="dim">↵ open · Space select · / find · f filter · q close</span>
+        <span class="dim">↵ open · Space select · / find · f filter · E export · q close</span>
       {/if}
       <span class="spacer"></span>
       {#if nav.selectedCount}<span class="sel">sel {nav.selectedCount}</span>{/if}

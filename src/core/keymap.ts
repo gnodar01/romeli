@@ -90,6 +90,7 @@ export const ACTIONS = {
   views: 'Open views (dialog)',
   viewEditor: 'Edit views and vars',
   goPrimary: "Go to the item's primary tag (view tabs only)",
+  exportView: 'Export the view: importable bookmarks, markdown or a web page (view tabs, views dialog)',
   toggleNot: 'Toggle ! (not) (view editor only)',
   cycleOp: 'Cycle operator + & ^ (or, and, xor) (view editor only)',
   // text input (search boxes, the tags field)
@@ -120,7 +121,7 @@ export const ACTION_GROUPS: [string, Action[]][] = [
   ['view', ['sortAlpha', 'sortAlphaRev', 'sortCreated', 'sortCreatedRev', 'sortModified', 'sortModifiedRev', 'sortNative', 'sortNativeRev', 'toggleTagsFirst', 'toggleRecursive']],
   ['tabs', ['tabNew', 'tabClose', 'tabPrev', 'tabNext', 'tabMoveLeft', 'tabMoveRight', 'tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'tab6', 'tab7', 'tab8', 'tab9']],
   ['clipboard', ['copyUrl', 'copyTitle', 'copyPath']],
-  ['views', ['views', 'viewEditor', 'goPrimary', 'toggleNot', 'cycleOp']],
+  ['views', ['views', 'viewEditor', 'goPrimary', 'exportView', 'toggleNot', 'cycleOp']],
   ['text input', ['complete', 'deleteBack']],
   ['misc', ['help', 'escape', 'quit', 'quitClear']],
 ];
@@ -141,6 +142,8 @@ export const MUTATING: ReadonlySet<Action> = new Set<Action>([
 ]);
 
 const EDITOR_ONLY: Action[] = ['toggleNot', 'cycleOp'];
+/** Only in view tabs (and, for exporting, the views dialog). */
+const VIEW_TAB_ONLY: Action[] = ['goPrimary', 'exportView'];
 const INPUT: Action[] = ['complete', 'deleteBack'];
 const LIST: Action[] = [
   'up', 'down', 'top', 'bottom', 'halfUp', 'halfDown', 'pageUp', 'pageDown',
@@ -151,11 +154,11 @@ const EDIT: Action[] = ['yank', 'cut', 'paste', 'cancelYank', 'delete', 'create'
 
 const SCREEN_ACTIONS: Record<Screen, ReadonlySet<Action>> = (() => {
   const all = Object.keys(ACTIONS) as Action[];
-  const main = all.filter((a) => a !== 'goPrimary' && !EDITOR_ONLY.includes(a) && !INPUT.includes(a));
+  const main = all.filter((a) => !VIEW_TAB_ONLY.includes(a) && !EDITOR_ONLY.includes(a) && !INPUT.includes(a));
   return {
     main: new Set(main),
-    viewTab: new Set([...main, 'goPrimary']),
-    dialog: new Set([...LIST, 'open', 'openClose', 'openNewClose']),
+    viewTab: new Set([...main, ...VIEW_TAB_ONLY]),
+    dialog: new Set([...LIST, 'open', 'openClose', 'openNewClose', 'exportView']),
     editorList: new Set([...LIST, ...EDIT, 'enter']),
     editorExpr: new Set([...LIST, ...EDIT, 'parent', ...EDITOR_ONLY]),
     input: new Set(INPUT),
@@ -247,6 +250,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   views: ['T'],
   viewEditor: ['K'],
   goPrimary: ['g.'],
+  exportView: ['E'],
   toggleNot: ['!'],
   cycleOp: ['~'],
   undo: ['u'],

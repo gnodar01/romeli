@@ -3,6 +3,25 @@
 All notable changes to romeli. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] - Unreleased
+
+### Added
+
+- Export views (#6). `E` in a view tab or in the views dialog (`T`, on the cursor's view or the selected ones) opens a
+  format picker; `Enter` downloads a file, `Shift+Enter` copies it. Settings → *export a view* does the same.
+  - **importable bookmarks** (`<view>.bookmarks.html`): the Netscape format Firefox and Chrome both import
+    (*Import from HTML*). Tags are folders at their real paths with no wrapper folder, an item with several tags appears
+    in each, and `toolbar/` is marked as the bookmarks toolbar.
+  - **markdown** (`<view>.md`): GitHub-flavoured, a contents list and a heading per tag down to `######`, deeper tags as
+    nested bullets, each bookmark as a link with its host.
+  - **web page** (`<view>.html`): one self-contained file to send to someone. No network, and no JavaScript except a tiny
+    script that shows *expand all* / *collapse all* buttons (they stay hidden if scripts don't run): a contents
+    list, collapsible sections and your current theme. Each tag shows sub-tags · direct bookmarks · total bookmarks, and
+    a chain of tags with nothing but one sub-tag each is a single heading (`news/tech/linux`). The romeli data is embedded as JSON for a future viewer.
+  - Ordering follows the view tab's sort (the settings' sort from the dialog and the options page). Session
+    `_group_` / `_container_` marker tags are folded away in markdown and the web page.
+  - New action `exportView`, bound to `E` by default.
+
 ## [0.8.0] - 2026-12-31
 
 ### Added

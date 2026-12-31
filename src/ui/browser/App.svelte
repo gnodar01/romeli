@@ -49,6 +49,7 @@
   import WhichKey from '../lib/WhichKey.svelte';
   import Editor from '../views/Editor.svelte';
   import ViewsDialog from '../views/ViewsDialog.svelte';
+  import { pickExport, runExport } from '../lib/exportUi';
   import { parseSession, pruneSession, type Session } from './session';
   import { entriesOf, itemKey, keyOf, parseKey, refOf, tagKey, type Entry, type ConfirmLine, type Ref } from './view';
 
@@ -876,6 +877,13 @@
         if (!defs.views.length) return say('no views yet · K to create one', 'warn');
         dialog = true;
         return;
+      case 'exportView': {
+        const def = tabView;
+        if (!def) return;
+        return pickExport(overlays, [def.name], (format, how) =>
+          void runExport({ model, defs, views: [def], format, how, sort: { sort: settings.sort, reverse: settings.reverse, tagsFirst: settings.tagsFirst }, say }),
+        );
+      }
       case 'viewEditor':
         nav.commitVisual();
         screen = 'editor';

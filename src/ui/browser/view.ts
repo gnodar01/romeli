@@ -1,4 +1,5 @@
-import type { SortKey } from '../../adapter/browser';
+import type { SortKey } from '../../core/sort';
+import { orderEntries } from '../../core/sort';
 import { fuzzyFilter } from '../../core/fuzzy';
 import type { Copy, Item, Model, TagNode } from '../../core/model';
 import { formatPath, parsePath, pathKey } from '../../core/tags';
@@ -28,8 +29,6 @@ export interface ViewOptions {
   filter: string;
 }
 
-const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-
 export function entriesOf(model: Model, tag: TagNode, o: ViewOptions): Entry[] {
   const tags: Entry[] = tag.tags.map((t) => ({ kind: 'tag', key: tagKey(t.path), name: t.name, tag: t }));
   let items: Entry[];
@@ -54,18 +53,13 @@ export function entriesOf(model: Model, tag: TagNode, o: ViewOptions): Entry[] {
     items = [...seen.values()];
   }
 
-  const value = (e: Entry): number =>
-    e.kind === 'tag'
-      ? { alpha: 0, created: e.tag.dateAdded, modified: e.tag.dateModified, native: e.tag.index }[o.sort]
-      : { alpha: 0, created: e.copy.dateAdded, modified: e.copy.dateAdded, native: e.copy.index }[o.sort];
-  const cmp = (a: Entry, b: Entry) => {
-    const r = o.sort === 'alpha' ? collator.compare(a.name, b.name) : value(a) - value(b);
-    return o.reverse ? -r : r;
-  };
-
-  let out: Entry[];
-  if (o.tagsFirst) out = [...tags.sort(cmp), ...items.sort(cmp)];
-  else out = [...tags, ...items].sort(cmp);
+  let out = orderEntries(tags, items, o, {
+    name: (e) => e.name,
+    value: (e) =>
+      e.kind === 'tag'
+        ? { alpha: 0, created: e.tag.dateAdded, modified: e.tag.dateModified, native: e.tag.index }[o.sort]
+        : { alpha: 0, created: e.copy.dateAdded, modified: e.copy.dateAdded, native: e.copy.index }[o.sort],
+  });
 
   if (o.filter) {
     out = fuzzyFilter(o.filter, out, (e) => e.name).map(({ value, match }) => ({ ...value, positions: match.positions }));
