@@ -135,7 +135,7 @@ browsing history" line to its install prompt.
 | (in `z` `s` `S`) | `↑/↓` or `C-n/C-p` move, `Tab` completes the query to the highlighted row, `C-w` deletes back (in `z`, an item's title first, then one tag at a time), `C-u` clears |
 | `,a` `,c` `,m` `,n` (+ shift = reverse) `,t` | sort alpha / added / modified / native (browser) order, tags-first toggle |
 | `R` | recursive view (include items from subtags) |
-| `t` `1`–`9` `[` `]` `C-c` | tabs |
+| `t` `1`–`9` `[` `]` `{` `}` `C-c` | tabs (`{` `}` move the current tab) |
 | `cc` `cn` `ct` | copy url / name / tag path |
 | `u` `C-r` | undo / redo |
 | `T` `K` | open views (as read-only tabs) / edit views and vars — see *Views* |

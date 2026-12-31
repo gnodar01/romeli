@@ -836,6 +836,16 @@
         return switchTab((ti - 1 + tabs.length) % tabs.length);
       case 'tabNext':
         return switchTab((ti + 1) % tabs.length);
+      case 'tabMoveLeft':
+      case 'tabMoveRight': {
+        const to = ti + (action === 'tabMoveLeft' ? -1 : 1);
+        if (to < 0 || to >= tabs.length) return;
+        nav.commitVisual();
+        const [moved] = tabs.splice(ti, 1);
+        tabs.splice(to, 0, moved);
+        ti = to;
+        return;
+      }
       case 'tab1':
       case 'tab2':
       case 'tab3':

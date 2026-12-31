@@ -5,6 +5,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [0.8.0] - Unreleased
 
+### Added
+
+- Reorder tabs (#20): `{` / `}` move the current tab left / right (`tabMoveLeft` / `tabMoveRight`).
+
 ### Fixed
 
 - View trap (#19): closing the last normal tab no longer leaves only view tabs (which had no way back to the full tree).

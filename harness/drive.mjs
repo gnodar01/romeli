@@ -200,6 +200,18 @@ await keys('g', 'h');
 log('tabs:', await text('.tabs'));
 await keys('1');
 log('tab1 header:', await text('header'));
+// reorder: `}` moves the active tab right (the cursor follows it), `{` back; both clamp at the ends
+const tabLabels = () => page.$$eval('.tabs .tab', (t) => t.map((x) => x.textContent.replace(/^\d+ /, '')));
+const activeIdx = () => page.$$eval('.tabs .tab', (t) => t.findIndex((x) => x.classList.contains('active')));
+const order0 = await tabLabels();
+await keys('{');
+check((await activeIdx()) === 0 && (await tabLabels()).join() === order0.join(), 'tab move left clamps at the start');
+await keys('}');
+check((await activeIdx()) === 1 && (await tabLabels()).join() === [...order0].reverse().join(), 'tab move right swaps and follows');
+await keys('}');
+check((await activeIdx()) === 1, 'tab move right clamps at the end');
+await keys('{');
+check((await activeIdx()) === 0 && (await tabLabels()).join() === order0.join(), 'tab move left restores order');
 // a path too long for the header truncates instead of pushing the tabs out of view
 await page.setViewport({ width: 260, height: 640 });
 await sleep(200);
