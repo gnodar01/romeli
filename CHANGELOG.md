@@ -3,6 +3,13 @@
 All notable changes to romeli. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - Unreleased
+
+### Fixed
+
+- View trap (#19): closing the last normal tab no longer leaves only view tabs (which had no way back to the full tree).
+  A fresh normal tab replaces it, and a restored session with only views gets one too.
+
 ## [0.7.0] - 2026-12-31
 
 ### Added

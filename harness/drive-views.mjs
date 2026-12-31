@@ -81,6 +81,15 @@ check((await all('header .tab')).length === 1, 'C-c closes a tab in the middle')
 await press('j'); await press('k');
 check(!!(await text('header .path')), 'browser still responds after closing tabs');
 
+// #19: closing the last normal tab must not leave only view tabs
+await press('T'); await sleep(200); await press(' '); await press('Enter'); await sleep(300);
+const trapTabs = await all('header .tab');
+check(trapTabs.length === 2 && trapTabs[1].includes('◇'), 'a view tab is open next to the normal tab');
+await press('1'); await press('c', 'Control'); await sleep(200);
+const keptTabs = await all('header .tab');
+console.log('19 after closing the last normal tab:', keptTabs);
+check(keptTabs.length === 2 && keptTabs.some((t) => !t.includes('◇')), 'closing the last normal tab keeps a normal tab (#19)');
+
 // 4. K: the editor
 await press('1');
 await press('K'); await sleep(200);

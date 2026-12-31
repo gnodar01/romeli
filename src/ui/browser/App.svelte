@@ -180,6 +180,10 @@
       return t;
     });
     ti = pruned.ti;
+    if (!tabs.some((t) => !t.view)) {
+      tabs.unshift(newTab());
+      ti++;
+    }
     trimPaths();
     say('session restored · Q quits and forgets it');
     return true;
@@ -819,6 +823,11 @@
         // Move off the tab before removing it: `tab` (and its nav) must never point past the end.
         const closing = ti;
         nav.commitVisual();
+        // Never leave only view tabs: they are read-only and nothing in them leads back to the full tree.
+        if (!tab.view && tabs.filter((t) => !t.view).length === 1) {
+          tabs.splice(closing, 1, newTab());
+          return say('kept a normal tab · views can’t be the only tabs', 'warn');
+        }
         ti = Math.min(closing, tabs.length - 2);
         tabs.splice(closing, 1);
         return;
