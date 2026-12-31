@@ -22,6 +22,7 @@
   import TextIO from './TextIO.svelte';
   import ThemeEditor from './ThemeEditor.svelte';
   import ViewsIO from './ViewsIO.svelte';
+  import ExportViews from './ExportViews.svelte';
 
   const isMac = navigator.platform.toLowerCase().includes('mac');
   const store = createStore(createViewStore());
@@ -378,6 +379,8 @@
   </section>
 
   <ViewsIO {flash} />
+
+  <ExportViews {flash} />
 
   <ThemeEditor {flash} />
 

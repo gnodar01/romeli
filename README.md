@@ -139,6 +139,7 @@ browsing history" line to its install prompt.
 | `cc` `cn` `ct` | copy url / name / tag path |
 | `u` `C-r` | undo / redo |
 | `T` `K` | open views (as read-only tabs) / edit views and vars — see *Views* |
+| `E` | in a view tab or the `T` dialog: export the view — see *Exporting a view* |
 | `?` `F1` | key reference pane (`j/k` scroll, `J/K` half page, `gg/G`, `Esc`) |
 | `Esc` | cancel |
 | `q` | close romeli, keeping its tabs and location for next time |
@@ -177,6 +178,28 @@ scripting langs := tech/languages/ & !{compiled_langs}
   no longer exists stays, matches nothing, and shows as *missing*.
 - Views are stored on this device only (`storage.local`, no size limits). Settings → *views* has them as text
   (the format above) for backup and sharing.
+
+### Exporting a view
+
+`E` in a view tab (or in the `T` dialog, on the cursor's view or the selected ones) asks for a format: `Enter`
+downloads a file, `Shift+Enter` copies it to the clipboard. Settings → *export a view* does the same. Tags and
+bookmarks are ordered like the tab (the sort in settings, tags first or mixed); an item with several tags is listed
+under each of them. A view that matches nothing exports nothing.
+
+- **importable bookmarks** (`<view>.bookmarks.html`): *Import from HTML* in Firefox (Bookmarks → Manage → Import and
+  Backup) and Chrome (Bookmark manager → ⋮ → Import bookmarks). Tags become folders at their real paths, with no
+  wrapper folder, so importing into the profile you exported from duplicates the tags that already exist: the browsers
+  don't merge (they put imports under an *Imported* folder, which is easy to delete). `toolbar/` goes to the bookmarks
+  toolbar; `menu/` and `mobile/` are plain folders. Firefox's native tags are not written.
+- **markdown** (`<view>.md`): GitHub-flavoured, for a README or an "awesome" list: title, count, a contents list,
+  then a heading per tag (`##` to `######`; deeper tags become nested bullets) with its bookmarks as links.
+- **web page** (`<view>.html`): one file to send, no network, and no JavaScript beyond the *expand all* / *collapse all* buttons (hidden when scripts don't run, so the page works the same without them). Contents, collapsible sections, your
+  current theme. Next to each tag are three numbers: sub-tags · direct bookmarks · bookmarks in total (distinct,
+  tags not counted). A tag holding nothing but one sub-tag, and so on down, is one heading (`news/tech/linux`). The
+  data is embedded (with the real, uncollapsed tags) as `<script type="application/json" id="romeli-export">`.
+
+Only `http(s)` and `ftp` bookmarks are linked on the pages (so no `javascript:` links); the session marker tags
+(`_group_…`, `_container_…`) are folded into their session in markdown and the page, and kept in the bookmarks file.
 
 ### Theme
 

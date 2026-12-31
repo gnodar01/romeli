@@ -1,6 +1,7 @@
 import { OrderStore } from '../core/order';
 import type { RestoreEntry, TabInfo } from '../core/session';
 import { Store } from '../core/store';
+import type { SortKey } from '../core/sort';
 import { ViewStore } from '../core/views/store';
 import type { BookmarksApi, KVStore } from '../core/types';
 import { mergeBindings, type Bindings } from '../core/keymap';
@@ -61,7 +62,7 @@ export async function clearSession(): Promise<void> {
 
 // ------------------------------------------------------------------ settings
 
-export type SortKey = 'alpha' | 'created' | 'modified' | 'native';
+export type { SortKey };
 
 export interface Settings {
   sort: SortKey;
