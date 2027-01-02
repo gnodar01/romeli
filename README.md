@@ -36,7 +36,8 @@ For example tagging an item with *programming*, *tutorial*, *python*.
 
 One of the standout features of Romeli is a somewhat unique take on tags.
 While Chrome does not have a feature to place tags on bookmarks, Firefox does allow simple tags.
-Further, Firefox does not provide an API giving browser extensions access for viewing, creating, or editing tags.
+However Firefox does not provide an API giving browser extensions access for viewing, creating, or editing tags.
+Further Firefox tags are a bit too simple, and you cannot search for combinations of tags via logical expressions.
 For this reason romeli uses its own tag system.
 Romeli could, in theory, be very aggressive in the permissions it requests
 (e.g. use the `"unlimitedStorage"` permission with `storage.local`),
