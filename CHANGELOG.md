@@ -3,6 +3,33 @@
 All notable changes to romeli. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.9.1] - unreleased
+
+### Added
+
+- Save to an existing session (#22). The *session* field of the save-window form completes from the sessions that
+  already exist (nested ones like `work/foo` too, fuzzy-matched; `Tab` accepts, `↑`/`↓` cycle). The first suggestion is
+  always the prefilled date-time name, so it can be brought back after completing another name and clearing the field.
+  Saving into an existing session works as before: tabs already in it are left alone, and the extra tags go to every tab.
+- `C-u` clears the whole field in every single-line text field (#23): the bookmark form (name, url, tags), the
+  save-window form, the *new group* field of the Open-in menu (`O`) and the settings page. It is the new remappable
+  action `clearLine` (shown with *complete* and *deleteBack* under text input), and the browser's own undo brings the
+  text back. The JSON boxes in settings keep the native `C-u`.
+
+### Changed
+
+- The export format list (`E`) has no text box any more (#24). It is three rows moved with the dialog keys (`j` / `k`,
+  `gg` / `G`, half and full pages), `Enter` downloads, `Shift+Enter` copies, `Esc` or `q` cancels.
+- Key names in hints and messages follow your keymap instead of the defaults, using each action's first binding: the
+  Open-in menu, export list, views dialog and view editor footers, the find prompt, the bookmark and save-window forms,
+  and messages such as "(u undoes)", "p to paste" and "a to create". `S-↵` is now the only spelling of Shift+Enter
+  (the Open-in menu used `⇧↵`).
+
+### Fixed
+
+- The text cursor in the Open-in menu's *new group* field was hard to see (pink on the cursor row's purple). The field
+  is now an inset box in the normal colors while you type.
+
 ## [0.9.0] - 2026-12-31
 
 ### Added
