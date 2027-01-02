@@ -16,7 +16,7 @@ Romeli is not however simply the native bookmark manager with a few extra keybin
 * 100% [keyboard-driven](#keyboard-driven) [interface](#interface) - fully customizable, allowing operations much quicker than with the mouse, including [bulk operations](#modal)
 * [multiple customizable color themes](#color-themes) - with several popular defaults (e.g. Dracula, Alucard, Gruvbox, Nord)
 * [**romeli tabs**](#romeli-tabs) - tabs within romeli itself (not browser tabs), where each represents a different location in the bookmark tree
-* [**romeli views**](#romeli-views) - filtered views, which are subsets of the full bookmark tree created via custom expressions using `AND`, `OR`, `NOT` operators
+* [**romeli views**](#romeli-views) - filtered views, which are subsets of the full bookmark tree created via custom expressions using `AND`, `OR`, `XOR`, `NOT` operators
 * [multiple export formats for views](#view-exports) - export a **romeli view** in a variety of formats such as plain bookmarks importable into other browsers, a rich html matching the custom color scheme, GitHub-flavored markdown file
 * [robust search and filter](#search) - search and filter by item name, tag name, and jump to location
 * [**session** management](#session-management) - save and restore all browser tabs, including their assigned groups and tab containers
