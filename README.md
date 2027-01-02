@@ -566,7 +566,8 @@ The rest of the keybindings are configurable within romeli settings, and used wi
 
 **Bookmark form** (create/edit): `Enter` / `Shift+Enter` cycle name → url → tags, `⌘Enter` (macOS) or
 `Ctrl+Enter` saves, `Esc` cancels. In the tags field `Tab` accepts a completion, `↑/↓` or `C-n/C-p` cycle,
-`,` starts the next tag, `C-w` deletes back one level (`Tab` and `C-w` are remappable: *complete*, *deleteBack*).
+`,` starts the next tag, `C-w` deletes back one level, and `C-u` clears the field (`C-u` clears every text field;
+`Tab`, `C-w` and `C-u` are remappable: *complete*, *deleteBack*, *clearLine*).
 Unknown tags are offered as `+ create … [new]`.
 
 #### Open in… (`O`)
@@ -639,7 +640,7 @@ browsing history" line to its install prompt.
 | `f` | filter column (fuzzy) |
 | `z` | fuzzy jump to any tag or item |
 | `s` / `S` | search bookmarks (title/url) / tags — `Shift+Enter` opens in a new browser tab / romeli tab |
-| (in `z` `s` `S`) | `↑/↓` or `C-n/C-p` move, `Tab` completes the query to the highlighted row, `C-w` deletes back (in `z`, an item's title first, then one tag at a time), `C-u` clears |
+| (in `z` `s` `S`) | `↑/↓` or `C-n/C-p` move, `Tab` completes the query to the highlighted row, `C-w` deletes back (in `z`, an item's title first, then one tag at a time), `C-u` clears (as in every text field) |
 | `,a` `,c` `,m` `,n` (+ shift = reverse) `,t` | sort alpha / added / modified / native (browser) order, tags-first toggle |
 | `R` | recursive view (include items from subtags) |
 | `t` `1`–`9` `[` `]` `{` `}` `C-c` | tabs (`{` `}` move the current tab) |
