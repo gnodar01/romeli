@@ -12,14 +12,14 @@ Romeli is essentially an alternative frontend interface for the bookmark manager
 It has no server and uses no external API.
 Since everything done in romeli is reflected in the browser's native bookmark manager, cross-device syncing is done through Firefox and Chrome's native sync mechanisms.
 Romeli is not however simply the native bookmark manager with a few extra keybindings for navigation. It introduces a number of additional features:
-* hierarchical tag system - a more robust tag system than commonly available
-* 100% keyboard-driven interface - fully customizable, allowing operations much quicker than with the mouse, including bulk operations
-* multiple customizable color themes - with several popular defaults (e.g. Dracula, Alucard, Gruvbox, Nord)
-* **romeli tabs** - tabs within romeli itself (not browser tabs), where each represents a different location in the bookmark tree
-* **romeli views** - filtered views, which are subsets of the full bookmark tree created via custom expressions using `AND`, `OR`, `NOT` operators
-* multiple export formats for views - export a **romeli view** in a variety of formats such as plain bookmarks importable into other browsers, a rich html matching the custom color scheme, GitHub-flavored markdown file
-* robust search and filter - search and filter by item name, tag name, and jump to location
-* session management - save and restore all browser tabs, including their assigned groups and tab containers
+* [hierarchical tag system](#hierarchical-tags) - a more robust tag system than commonly available
+* 100% [keyboard-driven](#keyboard-driven) [interface](#interface) - fully customizable, allowing operations much quicker than with the mouse, including [bulk operations](#bulk)
+* [multiple customizable color themes](#color-themes) - with several popular defaults (e.g. Dracula, Alucard, Gruvbox, Nord)
+* [**romeli tabs**](#romeli-tabs) - tabs within romeli itself (not browser tabs), where each represents a different location in the bookmark tree
+* [**romeli views**](#romeli-views) - filtered views, which are subsets of the full bookmark tree created via custom expressions using `AND`, `OR`, `NOT` operators
+* [multiple export formats for views](#view-exports) - export a **romeli view** in a variety of formats such as plain bookmarks importable into other browsers, a rich html matching the custom color scheme, GitHub-flavored markdown file
+* [robust search and filter](#interface) - search and filter by item name, tag name, and jump to location
+* [**session** management](#session-management) - save and restore all browser tabs, including their assigned groups and tab containers
 
 It's worth taking some time understanding each of the features above in more detail.
 Although romeli is "just" a frontend for the browser's existing bookmark manager,
@@ -215,7 +215,7 @@ The **select** mode is just **normal** mode but when there are more than one ite
 via **visual** mode or by pressing the select key (`<space>` by default) on an item.
 
 There are operations in romeli that will let you perform actions on the currently selected item (**normal** mode)
-or on all selected items (**select** mode).
+or on all selected items (**select** mode), in bulk.
 These includes yank (i.e. copy), cut, and paste, allowing quick and easy moving and deleting of items.
 
 Operations can be undone/redone, so long as you don't quit romeli.
@@ -476,10 +476,10 @@ Only **views** can be exported, however there is nothing stopping you from creat
 ### Session Management
 
 On top of bookmarking the current site, romeli allows for bookmarking *all browser tabs* in the currently active browser window.
-This is called a session.
-By default the session name is a time stamp in `YYYY-MM-DD-HHmm` format, however it can be edited to be whatever so long as its unique.
+This is called a **session**.
+By default the **session** name is a time stamp in `YYYY-MM-DD-HHmm` format, however it can be edited to be whatever so long as its unique.
 Extra tags can be provided if desired.
-Any items already bookmarked elsewhere will simply be given the extra session and optional extra tags.
+Any items already bookmarked elsewhere will simply be given the extra **session** and optional extra tags.
 
 <picture>
     <img alt="create session dialog" src="public/images/create_session.png">
@@ -487,22 +487,22 @@ Any items already bookmarked elsewhere will simply be given the extra session an
 
 Sessions are special in romeli.
 Firstly, they are placed in a top level *sessions/* folder at the top level of the bookmark tree.
-Each session is `"sessions/<session_name>"`.
+Each **session** is *sessions/<session_name>*.
 Secondly, not only are the browser tabs in the active window captured, but also their associated tab groups and, if using Firefox, tab containers.
-Inside the created session folder are sub folders named: `_container_<container_name>` and `_group_<group_name>`.
-Items in a window that are not associated with a tab container or group are just placed in the session folder.
+Inside the created *session** folder are sub folders named: `_container_<container_name>` and `_group_<group_name>`.
+Items in a window that are not associated with a tab container or group are just placed in the *session** folder.
 Items associated with a group and/or container are placed within the respective `_group` and/or `_container` sub-folder.
 
 <picture>
     <img alt="session view" src="public/images/sessions.png">
 </picture>
 
-Opening a session is also special.
-When navigating to `sessions/<session_name>` in romeli, and selecting a session folder, `O` (by default) can be pressed to show the *open in...* dialog.
-If the default selections are used, the session will be completely restored to its original state.
-A new browser window will be created, each item in the session will be assigned a new browser tab, and that browser tab will be put under its respective group and/or container.
+Opening a *session** is also special.
+When navigating to `sessions/<session_name>` in romeli, and selecting a **session** folder, `O` (by default) can be pressed to show the *open in...* dialog.
+If the default selections are used, the **session** will be completely restored to its original state.
+A new browser window will be created, each item in the **session** will be assigned a new browser tab, and that browser tab will be put under its respective group and/or container.
 If other options are chosen, it will override the default function.
-For instance all tabs in the session can be assigned to a new group or existing container.
+For instance all tabs in the **session** can be assigned to a new group or existing container.
 
 <picture>
     <img alt="open session dialog" src="public/images/open_session.png">
