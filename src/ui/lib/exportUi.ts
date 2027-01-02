@@ -10,14 +10,14 @@ import type { Overlays } from './overlays.svelte';
 export type Delivery = 'download' | 'copy';
 export type Say = (text: string, kind?: 'info' | 'warn' | 'error') => void;
 
-/** The format picker: Enter downloads, Shift+Enter copies. `names` is what's being exported (for the title). */
+/** The format list (no text box: it's three items): Enter downloads, Shift+Enter copies. `names` is what's being exported (for the title). */
 export function pickExport(overlays: Overlays, names: string[], run: (format: ExportFormat, how: Delivery) => void) {
   overlays.picker({
     title: names.length === 1 ? `export "${names[0]}"` : `export ${plural(names.length, 'view')}`,
-    placeholder: 'format',
-    hint: names.length === 1 ? '↵ download file · S-↵ copy to clipboard' : '↵ download one file per view',
-    search: (q) =>
-      EXPORT_FORMATS.filter((f) => `${f.label} ${f.suffix}`.includes(q.toLowerCase())).map((f) => ({
+    searchable: false,
+    hint: names.length === 1 ? 'j/k move · ↵ download file · S-↵ copy to clipboard · Esc cancel' : 'j/k move · ↵ download one file per view · Esc cancel',
+    search: () =>
+      EXPORT_FORMATS.map((f) => ({
         key: f.id,
         label: f.label,
         sub: f.sub,

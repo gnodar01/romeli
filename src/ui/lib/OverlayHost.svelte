@@ -21,6 +21,7 @@
     value={o.value}
     placeholder={o.placeholder}
     hint={o.hint}
+    searchable={o.searchable}
     search={o.search}
     {bindings}
     deleteBack={o.deleteBack}

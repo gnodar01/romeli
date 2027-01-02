@@ -1,16 +1,18 @@
 <script lang="ts" generics="T">
   import { onMount, untrack } from 'svelte';
   import { deleteBackSegment } from '../../core/complete';
-  import { inputAction, type Bindings } from '../../core/keymap';
+  import { KeyResolver, bindingsFor, eventToKey, inputAction, type Action, type Bindings } from '../../core/keymap';
   import type { PickerRow } from '../browser/view';
   import Highlight from './Highlight.svelte';
   import WrapInput from './WrapInput.svelte';
+  import { KeyFeed } from '../lib/keys.svelte';
 
   let {
     title,
     value = '',
     placeholder = '',
     hint = '',
+    searchable = true,
     search,
     bindings,
     deleteBack = deleteBackSegment,
@@ -22,6 +24,8 @@
     value?: string;
     placeholder?: string;
     hint?: string;
+    /** False for a short fixed list: no text box, the dialog keys (j/k, gg/G…) move instead. */
+    searchable?: boolean;
     search: (q: string) => PickerRow<T>[];
     /** For the text-input actions (complete, deleteBack). */
     bindings: Bindings;
@@ -42,6 +46,33 @@
     input?.focus();
     input?.setSelectionRange(q.length, q.length);
   });
+
+  // Without a text box the list is driven by the (remappable) dialog keys, on top of Enter / Shift+Enter / Esc.
+  const keys = new KeyFeed();
+  const resolver = $derived(new KeyResolver(bindingsFor(bindings, 'dialog')));
+  function exec(a: Action) {
+    const last = rows.length - 1;
+    switch (a) {
+      case 'down': return (sel = Math.min(last, sel + 1));
+      case 'up': return (sel = Math.max(0, sel - 1));
+      case 'top': return (sel = 0);
+      case 'bottom': return (sel = Math.max(0, last));
+      case 'halfDown':
+      case 'pageDown': return (sel = Math.min(last, sel + 5));
+      case 'halfUp':
+      case 'pageUp': return (sel = Math.max(0, sel - 5));
+      case 'escape':
+      case 'quit': return onCancel();
+    }
+  }
+  function listKeys(e: KeyboardEvent) {
+    if (searchable) return;
+    e.stopPropagation();
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (rows[sel]) onPick(rows[sel].value, e.shiftKey);
+    } else if (eventToKey(e)) keys.handle(e, resolver, exec);
+  }
 
   $effect(() => {
     if (sel >= rows.length) sel = Math.max(0, rows.length - 1);
@@ -94,14 +125,18 @@
   }
 </script>
 
+<svelte:window onkeydown={listKeys} />
+
 <div class="overlay-backdrop">
   <div class="box picker">
     <span class="box-title">{title}</span>
-    <div class="query">
-      <span class="prompt">❯</span>
-      <WrapInput bind:el={input} bind:value={q} {placeholder} oninput={() => (sel = 0)} {onkeydown} />
-      <span class="dim count">{rows.length}</span>
-    </div>
+    {#if searchable}
+      <div class="query">
+        <span class="prompt">❯</span>
+        <WrapInput bind:el={input} bind:value={q} {placeholder} oninput={() => (sel = 0)} {onkeydown} />
+        <span class="dim count">{rows.length}</span>
+      </div>
+    {/if}
     <div class="rows scroll" bind:this={list}>
       {#each rows as r, i (r.key)}
         <div class="row {r.kind ?? ''}" class:sel={i === sel}>
