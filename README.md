@@ -15,9 +15,9 @@ Romeli is not however simply the native bookmark manager with a few extra keybin
 * hierarchical tag system - a more robust tag system than commonly available
 * 100% keyboard-driven interface - fully customizable, allowing operations much quicker than with the mouse, including bulk operations
 * multiple customizable color themes - with several popular defaults (e.g. Dracula, Alucard, Gruvbox, Nord)
-* "romeli tabs" - tabs within romeli itself (not browser tabs), where each represents a different location in the bookmark tree
-* "romeli views" - filtered views, which are subsets of the full bookmark tree created via custom expressions using `AND`, `OR`, `NOT` operators
-* multiple export formats for views - export a "romeli view" in a variety of formats such as plain bookmarks importable into other browsers, a rich html matching the custom color scheme, GitHub-flavored markdown file
+* **romeli tabs** - tabs within romeli itself (not browser tabs), where each represents a different location in the bookmark tree
+* **romeli views** - filtered views, which are subsets of the full bookmark tree created via custom expressions using `AND`, `OR`, `NOT` operators
+* multiple export formats for views - export a **romeli view** in a variety of formats such as plain bookmarks importable into other browsers, a rich html matching the custom color scheme, GitHub-flavored markdown file
 * robust search and filter - search and filter by item name, tag name, and jump to location
 * session management - save and restore all browser tabs, including their assigned groups and tab containers
 
@@ -29,17 +29,17 @@ it is able to utilize existing browser functionality to introduce entirely new f
 
 There are typically two levels of organization that bookmark managers provide.
 The first is simply the location of the bookmark item in the folder tree.
-For example "media/tech/news" contains bookmarks for media (things to watch, read or listen to),
+For example `"media/tech/news"` contains bookmarks for media (things to watch, read or listen to),
 that are specifically related to technology, and that describe new developments.
 The second is the ability to associate an arbitrary number of tags to a bookmark item.
-For example tagging an item with "programming", "tutorial", "python".
+For example tagging an item with *programming*, *tutorial*, *python*.
 
 One of the standout features of Romeli is a somewhat unique take on tags.
 While Chrome does not have a feature to place tags on bookmarks, Firefox does allow simple tags.
 Further, Firefox does not provide an API giving browser extensions access for viewing, creating, or editing tags.
 For this reason romeli uses its own tag system.
 Romeli could, in theory, be very aggressive in the permissions it requests
-(e.g. use the "unlimitedStorage" permission with `storage.local`),
+(e.g. use the `"unlimitedStorage"` permission with `storage.local`),
 and with it maintain a large list of custom tags, along with a map of them to their associated bookmarks.
 Instead however, it forgoes simple tags altogether, and implements hierarchical tags,
 by taking advantage of the simple fact that the native bookmark manager can have multiple copies of the same bookmark.
@@ -51,12 +51,12 @@ each path in the tree to the bookmark acts a tag for it,
 and further each sub-folder along a given path forms a hierarchy for that tag.
 
 For example a you may want to create a bookmark for a tutorial on python programming.
-Rather than tagging an item with "programming", "tutorials" and "python",
-you simply place that in the "programming/python/" sub-folder, and the "tutorials/" sub-folder.
+Rather than tagging an item with *programming*, *tutorials* and *python*,
+you simply place that in the *programming/python/* sub-folder, and the *tutorials/* sub-folder.
 At a tag level, this makes sense.
-Having a tag of "python" typically implies "programming".
-Having a tag of "programming" does not imply "python".
-If you have a bookmark item about the actual animal, you may then place that under "snakes/python/".
+Having a tag of *python* typically implies *programming*.
+Having a tag of *programming* does not imply *python*.
+If you have a bookmark item about the actual animal, you may then place that under *snakes/python/*.
 
 While the browser's native bookmark manager does allow for duplicate items,
 it does provide a good way to view different paths to the same item.
@@ -70,7 +70,7 @@ The picture above, on the right hand side has a list of tags.
 Each of them is both a location in the bookmark tree, and a hierarchical tag.
 Jumping between them (`g]` and `g[` by default) will place the view in the respective location in the bookmark tree.
 
-The first tag has a star next to it denoting it as the "primary tag".
+The first tag has a star next to it denoting it as the **primary tag**.
 There is not much that's special about this.
 It is only the default location when you search for an item by name.
 
@@ -91,21 +91,21 @@ The below screenshots showcase a subset of features of the romeli interface.
 In the screenshot above, the typical three column layout can be seen.
 The middle column is the current location in the bookmark tree hierarchy.
 The highlighted item is the current selection.
-The term "cursor" is used to denote both the level of the hierarchy and the selected item.
-The left hand side of the top row is the location of the "cursor".
+The term *cursor* is used to denote both the level of the hierarchy and the selected item.
+The left hand side of the top row is the location of the *cursor*.
 The right hand side of the top row are the currently opened tabs (explained in detail below).
 The left column is the parent level and its items.
 The right column is information on the currently selected item including its name, URL, tags, and info such as date added.
 At the bottom, a small dialog can be seen with multiple sorting options.
 This dialog only appears when `,` is pressed (by default), but before the subsequent operation is pressed (e.g. `a` for "alphabetically" or `m` for "date modified").
 This is explained more in key sequences below.
-The very bottom row has "NOR" for "normal" mode (explained below), followed by the url of the current item.
+The very bottom row has `"NOR"` for **normal** mode (explained below), followed by the url of the current item.
 On the right hand side of the bottom row, is `"/lobst"` which is a search term that has been used for items matching that phrase (at the current level),
 followed by `[2/7]` which means the second item of the seven found by the search is selected.
-To the right of that is an `"R"`, which is short for the toggleable "recursive view".
+To the right of that is an `"R"`, which is short for the toggleable **recursive view**.
 This can be seen in the middle column, where all bookmark items at the current level and below in sub-folders can be seen.
-When "recursive view" is off, you have to actually enter the folders down to where the item is to see it.
-The next item is `"alpha"` which means the current sort option is "alphabetical".
+When **recursive view** is off, you have to actually enter the folders down to where the item is to see it.
+The next item is `"alpha"` which means the current sort option is **alphabetical**.
 Finally `"10/23"` means the tenth item, of a total of twenty three displayed items, is selected.
 
 <picture>
@@ -114,11 +114,11 @@ Finally `"10/23"` means the tenth item, of a total of twenty three displayed ite
 
 In the screenshot above, a search interface is shown.
 There are three global searches that can be performed.
-No matter the location of the "cursor" these search interfaces let you jump to any item matching the search phrase anywhere in the full bookmark tree.
+No matter the location of the *cursor* these search interfaces let you jump to any item matching the search phrase anywhere in the full bookmark tree.
 Searching by bookmark lets you fuzzy match against the titles of bookmarked items.
 Searching by tags lets you fuzzy match against hierarchical tags (folder paths).
-Searching by "jump", as in the screenshot, lets you fuzzy match against either.
-Pressing the `<Enter>` key will jump the cursor to the location of the matched item.
+Searching by **jump**, as in the screenshot, lets you fuzzy match against either.
+Pressing the `<Enter>` key will jump the *cursor* to the location of the matched item.
 
 <picture>
     <img alt="edit bookmark" src="public/images/interfaces3.png">
@@ -132,17 +132,17 @@ This is where the name, url, or tags for a bookmarked item can be edited.
 </picture>
 
 In the screenshot above, the "keys" dialog is shown.
-By pressing `?` (by default) in the main view, the list of assigned keybindings can be seen.
+By pressing `?` (by default) in the **main view**, the list of assigned keybindings can be seen.
 
 <picture>
     <img alt="advanced open dialog" src="public/images/adv_open.png">
 </picture>
 
-In the screenshot above, the "open" dialog is shown.
+In the screenshot above, the *open in...* dialog is shown.
 Normally selected bookmark items can be opened directly in the current tab.
-However by pressing `O` (by default), a more advance "open in..." dialog is shown.
+However by pressing `O` (by default), a more advance *open in...* dialog is shown.
 From there multiple options can be configured to open the selected items.
-In the screenshot the "new tab" option is selected.
+In the screenshot the *new tab* option is selected.
 Rather than overwriting any active tabs, it will open a new tab for each of the selected items.
 There are two tabs open, other than romeli itself.
 The name of window selected to open the new tabs in is "WebGPU Samples".
@@ -155,12 +155,12 @@ This will open the tab group in the "Work" tab container (a feature native to Fi
     <img alt="create bookmark dialog" src="public/images/create_bookmark.png">
 </picture>
 
-In the screenshot above, the "new bookmark" dialog is shown.
-When navigating in the browser the "Bookmark current page" global shortcut can be triggered (whether romeli is open or closed).
+In the screenshot above, the *new bookmark* dialog is shown.
+When navigating in the browser the *Bookmark current page* global shortcut can be triggered (whether romeli is open or closed).
 This will open up the dialog shown above to create a new bookmark.
 The default name is the name of the website, but can be edited.
 The default url is the current url, but can be edited.
-The "tags" section allow you to place multiple hierarchical tags (locations in the bookmark tree).
+The *tags* section allow you to place multiple hierarchical tags (locations in the bookmark tree).
 Fuzzy finding tags, and tab-completion can be utilized to quickly enter as many tags as desired.
 Tags are comma separated.
 If the bookmark already exists, the currently assigned tags will be prefilled, and can be removed or added to.
@@ -177,9 +177,9 @@ All actions can have custom keybindings, configurable in the settings page.
     <img alt="settings keybindings" src="public/images/keybindings.png">
 </picture>
 
-For example "Open in current tab" simply requires pressing `o` on a bookmark item.
+For example *Open in current tab* simply requires pressing `o` on a bookmark item.
 
-"Go to top-level tags" has `gh` next to it.
+*Go to top-level tags* has `gh` next to it.
 When pressing `g`, a small dialog appears with a variety of subsequent key presses.
 
 <picture>
@@ -189,7 +189,7 @@ When pressing `g`, a small dialog appears with a variety of subsequent key press
 Pressing `h` will jump to the top-level tags (root of the bookmark tree).
 However pressing `]` will jump to a bookmark's next tag.
 
-The "Go to parent tag" has keybindings of `h <Left> <BS>`.
+The *Go to parent tag* has keybindings of `h <Left> <BS>`.
 The spaces between mean these are three different bindings for the same operation.
 You can simply press the `h` key, or the left arrow key, or the backspace key.
 They all do the same thing.
@@ -204,18 +204,18 @@ Keybindings is stored in a JSON format, and can be imported/exported in the sett
 
 Romeli is modal.
 This means that it has multiple modes (like vim, if you are familiar).
-The default mode is "normal".
-Most operations occur in "normal" mode - navigation, search, filter, jump, etc.
+The default mode is **normal**.
+Most operations occur in **normal** mode - navigation, search, filter, jump, etc.
 
-There is a "visual" mode, `v` by default, for selecting multiple items.
+There is a **visual** mode, `v` by default, for selecting multiple items.
 In this mode when you navigate up and down, items along the way are highlighted.
-When the escape key is pressed it leaves "visual" mode for "normal" or "select" mode.
+When the escape key is pressed it leaves **visual** mode for **normal** or **select** mode.
 
-The "select" mode is just "normal" mode but when there are more than one items that have been selected
-via "visual" mode or by pressing the select key (`<space>` by default) on an item.
+The **select** mode is just **normal** mode but when there are more than one items that have been selected
+via **visual** mode or by pressing the select key (`<space>` by default) on an item.
 
-There are operations in romeli that will let you perform actions on the currently selected item ("normal" mode)
-or on all selected items ("select" mode).
+There are operations in romeli that will let you perform actions on the currently selected item (**normal** mode)
+or on all selected items (**select** mode).
 These includes yank (i.e. copy), cut, and paste, allowing quick and easy moving and deleting of items.
 
 Operations can be undone/redone, so long as you don't quit romeli.
@@ -239,9 +239,9 @@ Alucard is a preset which the light variant of dracula.
 You are not limited to the presets, and can devise your own color palette.
 A handy visualization is provided in the settings which reflects and shows each of the palette color choices for visual feedback.
 
-The "palette" defines the base set of colors to use throughout the UI.
-Every visual element in romeli is given a "role".
-Examples of roles are "background", "text", "URLs", "row separator", etc.
+The *palette* defines the base set of colors to use throughout the UI.
+Every visual element in romeli is given a *role*.
+Examples of roles are *background*, *text*, *URLs*, *row separator*, etc.
 There are many more roles than there are colors in the palette.
 By default each role uses one of the palette colors.
 You are not limited to this.
@@ -263,12 +263,12 @@ The theme definition is stored in a JSON format, and can be imported/exported in
 
 ## Romeli Tabs
 
-When navigating bookmarks, you may want to keep your cursor (the currently highlighted item within the current location of the bookmark tree) on an item,
+When navigating bookmarks, you may want to keep your *cursor* (the currently highlighted item within the current location of the bookmark tree) on an item,
 while also navigating to another part of the bookmark tree.
-Romeli lets you create an arbitrary number of "romeli tabs".
+Romeli lets you create an arbitrary number of **romeli tabs**.
 These are tabs within the romeli UI itself, and have nothing to do with tabs in your browser window.
 
-The screenshots below show three romeli tabs open at different locations of the bookmark tree.
+The screenshots below show three **romeli tabs** open at different locations of the bookmark tree.
 
 <picture>
     <img alt="romeli tabs 1" src="public/images/tab1.png">
@@ -287,12 +287,12 @@ By default, tabs can be moved by pressing `}` to move a tab right, and `{` to mo
 
 ## Romeli Views
 
-Romeli allows arbitrary views on the full bookmark tree.
+Romeli allows arbitrary **views** on the full bookmark tree.
 
 Typically in tag systems you are able to retrieve all items with a given tag.
 That's sort of the whole point of tags.
 
-The screenshot below shows filtering for the "graphics" tag using Firefox's native bookmark manager.
+The screenshot below shows filtering for the *graphics* tag using Firefox's native bookmark manager.
 
 <picture>
     <img alt="firefox native tags" src="public/images/native_tags.png">
@@ -307,32 +307,32 @@ For instance you may want all tags matching the following logical expression:
 "programming" AND ("graphics" OR "gaming") AND NOT "art"
 ```
 
-What the expression above says is to retrieve all items tagged with both "programming" and "graphics",
-along with items tagged with both "programming" and "gaming",
-with any items tagged with "art" filtered out.
+What the expression above says is to retrieve all items tagged with both *programming* and *graphics*,
+along with items tagged with both *programming* and *gaming*,
+with any items tagged with *art* filtered out.
 
-In romeli, this can be achieved using the view editor, which is entered by pressing `k` (by default) in the main view.
-The view editor has two tabs, the "varset" (set of variables), and the "viewset" (set of views).
-The difference between variables and view is explained briefly.
-Each tab in the view editor has two columns.
-The left column is the list of variables or views.
-The right column is the list of tags and the logical operators being performed on them, for the currently selected variable or view on the left.
+In romeli, this can be achieved using the **view** editor, which is entered by pressing `k` (by default) in the **main view**.
+The **view** editor has two tabs, the **varset** (set of **variables**), and the **viewset** (set of **views**).
+The difference between **variables** and **view** is explained briefly.
+Each tab in the **view editor** has two columns.
+The left column is the list of **variables** or **views**.
+The right column is the list of tags and the logical operators being performed on them, for the currently selected **variable** or **view** on the left.
 
 <picture>
     <img alt="varset view" src="public/images/varset.png">
 </picture>
 
-When entering the "varset" tab, the left hand column is focused.
-The left hand column are the "vars" (variables).
-By default `a` can be used to create a new variable.
-The variable is given a name, which moves focus to the right hand side column, which is the "tagsexpr" (tags expression), for that variable.
+When entering the **varset** tab, the left hand column is focused.
+The left hand column are the **vars** (**variables**).
+By default `a` can be used to create a new **variable**.
+The **variable** is given a name, which moves focus to the right hand side column, which is the **tagsexpr** (tags expression), for that **variable**.
 
 The navigation keys for left and right can be used to move between the left and right columns.
-The navigation keys for up and down can be used to select one of the "vars" when the left column is focused,
-and tags of the "tagsexpr" (for the selected variable) when the right column is focused.
+The navigation keys for up and down can be used to select one of the **vars** when the left column is focused,
+and tags of the **tagsexpr** (for the selected **variable**) when the right column is focused.
 
 The tags expression consists simply of a list of hierarchical tabs.
-Pressing the key for "add" will add new ones by bringing up a fuzzy search menu.
+Pressing the key for *add* will add new ones by bringing up a fuzzy search menu.
 To the immediate left of each tag is an optional `!` symbol, which by default is toggled on and off by pressing `!` (`<Shift>-1`).
 To the far left of the second and subsequently added tags is one of three symbols: `+`, `&`, `^`, which can be cycled through by pressing `~`, by default.
 
@@ -348,7 +348,7 @@ Each symbol stands for a logical operator:
 
 Where "XOR" means "exclusive or".
 
-In the screenshot above, the variable "game_graphics_programming" is selected, and its tags expression is `programming/graphics + programming/gaming`.
+In the screenshot above, the **variable** *game_graphics_programming* is selected, and its **tags expression** is `programming/graphics + programming/gaming`.
 That expression will cause romeli to match for bookmarks appearing in either or both of `programming/graphics` and `programming/gaming` (i.e. the union of them).
 If instead the `&` operator was used, only items appearing in exactly both of `programming/graphics` and `programming/gaming` would be returned (i.e. the intersection).
 If instead the `^` operator was used, items appearing exclusively in only `programming/graphics` or `programming/gaming`, but not both, would be returned.
@@ -357,25 +357,25 @@ If instead the `^` operator was used, items appearing exclusively in only `progr
     <img alt="viewset view" src="public/images/viewset.png">
 </picture>
 
-The screenshot above shows the "viewset" tab.
-The "viewset" tab is nearly identical to the "varset" tab.
-The left hand column is the "views" column, i.e. the list of views.
-The right hand column is the "varsexpr" (vars expressions).
+The screenshot above shows the **viewset** tab.
+The **viewset** tab is nearly identical to the **varset** tab.
+The left hand column is the **views** column, i.e. the list of views.
+The right hand column is the **varsexpr** (vars expressions).
 
-In the "views" column, the view "game_programming" is selected, and its associated "varsepxr" is shown on the right.
-The "varsexpr" consists of the tag `media/art`.
+In the **views** column, the **view** *game_programming* is selected, and its associated **varsepxr** is shown on the right.
+The **varsexpr** consists of the tag *media/art*.
 Note the presence of the `!` symbol immediately to the left of it.
-This will match all bookmark items in the entire tree that are **not** in `media/art`.
-Below that is not a tag, but rather the name of the variable from the "varset" screenshot previously discussed, "game_graphics_programming".
-The "varsexpr" consists of tags, and variables. Variables are denoted with a special color and surrounded by curly braces: `{...}`.
+This will match all bookmark items in the entire tree that are **not** in *media/art*.
+Below that is not a tag, but rather the name of the **variable** from the **varset** screenshot previously discussed, *game_graphics_programming*.
+The **varsexpr** consists of tags, and **variables**. Variables are denoted with a special color and surrounded by curly braces: `{...}`.
 
-So in summary the difference between "viewset" and "varset" is that variables are defined in the "varset" and used in the "viewset".
-Otherwise, the "viewset" and "varset" are fairly identical.
+So in summary the difference between **viewset** and **varset** is that **variables** are defined in the **varset** and used in the **viewset**.
+Otherwise, the **viewset** and **varset** are fairly identical.
 They use the same operators and keybindings.
 
-There are two reasons for the existence of variables.
-The first is that variables defined in the "varset" can be reused in any amount of views.
-The second is that the use of variables acts as the grouping mechanism.
+There are two reasons for the existence of **variables**.
+The first is that **variables** defined in the **varset** can be reused in any amount of **views**.
+The second is that the use of **variables** acts as the grouping mechanism.
 
 Using the example expression previously:
 
@@ -391,7 +391,7 @@ The parenthesis act as the grouping mechanism. Without parenthesis the expressio
 
 That is an entirely different set of results, and depends on whether "AND" binds tighter or equivalently to "OR", and the evaluation order (e.g. left-to-right).
 
-In romeli, there are no parenthesis, so to achieve the same result, the stuff that would normally be in `(...)` is instead put in a variable:
+In romeli, there are no parenthesis, so to achieve the same result, the stuff that would normally be in `(...)` is instead put in a **variable**:
 
 ```
 [vars]
@@ -407,10 +407,10 @@ game_programming :=
   & {game_graphics_programming}
 ```
 
-The above is the Domain Specific Language (DSL) that romeli uses to represent varsets and viewsets.
+The above is the Domain Specific Language (DSL) that romeli uses to represent **varsets** and **viewsets**.
 It's fairly straight forward and looks similar to how it appears in the UI.
-All variables and their "tagsexpr" go under `[vars]`.
-All views and their "varsexpr" go under `[views]`.
+All **variables** and their **tagsexpr** go under `[vars]`.
+All **views** and their **varsexpr** go under `[views]`.
 
 The above DSL is the same as this logical expression:
 
@@ -418,23 +418,23 @@ The above DSL is the same as this logical expression:
 NOT "media/art" AND ("programming/graphics" OR "programming/gaming")
 ```
 
-What this results in is any bookmark that appears in either "programming/graphics" or "programming/gaming" or both, so long as they are not also in "media/art".
+What this results in is any bookmark that appears in either *programming/graphics* or *programming/gaming* or both, so long as they are not also in *media/art*.
 
-All views and variables, along with their expressions, made in the UI are available for import/export in the settings, in the DSL mentioned above.
+All **views** and **variables**, along with their expressions, made in the UI are available for import/export in the settings, in the DSL mentioned above.
 They can also be edited in the settings, and the UI will reflect it (so long as the syntax is valid).
 
 <picture>
     <img alt="views DSL" src="public/images/views_dsl.png">
 </picture>
 
-All views defined in the view editor are available in the main view to select.
-By default pressing `T` will show the list of views defined.
+All **views** defined in the **view** editor are available in the main **view** to select.
+By default pressing `T` will show the list of **views** defined.
 
 <picture>
     <img alt="views selection dialog" src="public/images/views_tab_select.png">
 </picture>
 
-Selecting one and pressing `<Enter>` will evaluate the logical expression, and open a new romeli tab with only the subtree matching the expression.
+Selecting one and pressing `<Enter>` will evaluate the logical expression, and open a new **romeli tab** with only the subtree matching the expression.
 
 <picture>
     <img alt="view display" src="public/images/views_tab_display.png">
@@ -450,28 +450,28 @@ The dialog shows different export formats to choose from.
     <img alt="views export dialog" src="public/images/views_export_dialog.png">
 </picture>
 
-The "importable bookmarks" option is a very simple (unstyled) `.html` file.
-The reason this is "importable" is because both Firefox and Chrome have an option to "Import Bookmarks from HTML...".
+The *importable bookmarks* option is a very simple (unstyled) `.html` file.
+The reason this is "importable" is because both Firefox and Chrome have an option to *Import Bookmarks from HTML...*.
 Selecting this file will import the bookmarks, whether romeli is present or not.
-Note that in Firefox, this is different than the "Restore" option, which expects a json, and replaces any bookmarks you already have.
+Note that in Firefox, this is different than the *Restore* option, which expects a json, and replaces any bookmarks you already have.
 
-The "markdown" option results in a `.md` file that uses GitHub-flavored markdown.
+The *markdown* option results in a `.md` file that uses GitHub-flavored markdown.
 The reason for use GitHub-flavored markdown is it allows for a table of contents at the top.
 
-The "web page" option results in a single `.html` file.
+The *web page* option results in a single `.html` file.
 The single file consists of html, a romeli-formatted `json` embedded within which enumerates all bookmark folders, items, and color settings, and a small amount of javascript.
 The javascript is only to toggle between a collapsed view and expanded view when the html is rendered.
 The javascript is a progressive enhancement, so if using the html file with javascript disabled (e.g. in an email) the buttons will not render, but the contents will in expanded form.
 Since the colors are included in the `json` embedded in the `.html` file, the rendered file will match your custom color scheme.
 Simply drag and drop the `.html` file in a browser or other application capable of rendering simple html.
 
-The screenshot below is the "game_programming" view from above, exported as a "web page", with the default dracula theme set.
+The screenshot below is the *game_programming* **view** from above, exported as a *web page*, with the default dracula theme set.
 
 <picture>
     <img alt="web page export" src="public/images/web_page_export.png">
 </picture>
 
-Only views can be exported, however there is nothing stopping you from creating a view that includes all of your bookmarks.
+Only **views** can be exported, however there is nothing stopping you from creating a **view** that includes all of your bookmarks.
 
 ### Session Management
 
@@ -486,8 +486,8 @@ Any items already bookmarked elsewhere will simply be given the extra session an
 </picture>
 
 Sessions are special in romeli.
-Firstly, they are placed in a top level "sessions/" folder at the top level of the bookmark tree.
-Each session is "sessions/<session_name>".
+Firstly, they are placed in a top level *sessions/* folder at the top level of the bookmark tree.
+Each session is `"sessions/<session_name>"`.
 Secondly, not only are the browser tabs in the active window captured, but also their associated tab groups and, if using Firefox, tab containers.
 Inside the created session folder are sub folders named: `_container_<container_name>` and `_group_<group_name>`.
 Items in a window that are not associated with a tab container or group are just placed in the session folder.
@@ -498,7 +498,7 @@ Items associated with a group and/or container are placed within the respective 
 </picture>
 
 Opening a session is also special.
-When navigating to `sessions/<session_name>` in romeli, and selecting a session folder, `O` (by default) can be pressed to show the "open in..." dialog.
+When navigating to `sessions/<session_name>` in romeli, and selecting a session folder, `O` (by default) can be pressed to show the *open in...* dialog.
 If the default selections are used, the session will be completely restored to its original state.
 A new browser window will be created, each item in the session will be assigned a new browser tab, and that browser tab will be put under its respective group and/or container.
 If other options are chosen, it will override the default function.
@@ -508,7 +508,7 @@ For instance all tabs in the session can be assigned to a new group or existing 
     <img alt="open session dialog" src="public/images/open_session.png">
 </picture>
 
-Sessions can be created and edited manually in romeli itself, rather than the assigned "save session" global hotkey.
+Sessions can be created and edited manually in romeli itself, rather than the assigned *save session* global hotkey.
 
 ## Extra
 
