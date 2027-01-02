@@ -18,7 +18,7 @@ Romeli is not however simply the native bookmark manager with a few extra keybin
 * [**romeli tabs**](#romeli-tabs) - tabs within romeli itself (not browser tabs), where each represents a different location in the bookmark tree
 * [**romeli views**](#romeli-views) - filtered views, which are subsets of the full bookmark tree created via custom expressions using `AND`, `OR`, `NOT` operators
 * [multiple export formats for views](#view-exports) - export a **romeli view** in a variety of formats such as plain bookmarks importable into other browsers, a rich html matching the custom color scheme, GitHub-flavored markdown file
-* [robust search and filter](#interface) - search and filter by item name, tag name, and jump to location
+* [robust search and filter](#search) - search and filter by item name, tag name, and jump to location
 * [**session** management](#session-management) - save and restore all browser tabs, including their assigned groups and tab containers
 
 It's worth taking some time understanding each of the features above in more detail.
@@ -108,6 +108,8 @@ When **recursive view** is off, you have to actually enter the folders down to w
 The next item is `"alpha"` which means the current sort option is **alphabetical**.
 Finally `"10/23"` means the tenth item, of a total of twenty three displayed items, is selected.
 
+### Search
+
 <picture>
     <img alt="search view" src="public/images/interfaces2.png">
 </picture>
@@ -120,12 +122,7 @@ Searching by tags lets you fuzzy match against hierarchical tags (folder paths).
 Searching by **jump**, as in the screenshot, lets you fuzzy match against either.
 Pressing the `<Enter>` key will jump the *cursor* to the location of the matched item.
 
-<picture>
-    <img alt="edit bookmark" src="public/images/interfaces3.png">
-</picture>
-
-In the screenshot above, the edit dialog for a bookmark item is shown.
-This is where the name, url, or tags for a bookmarked item can be edited.
+### Help
 
 <picture>
     <img alt="keys help" src="public/images/interfaces4.png">
@@ -133,6 +130,8 @@ This is where the name, url, or tags for a bookmarked item can be edited.
 
 In the screenshot above, the "keys" dialog is shown.
 By pressing `?` (by default) in the **main view**, the list of assigned keybindings can be seen.
+
+### Open In...
 
 <picture>
     <img alt="advanced open dialog" src="public/images/adv_open.png">
@@ -151,6 +150,8 @@ This will create a new tab group (a feature native to Firefox and Chrome to grou
 An existing tab container named "Work" is selected.
 This will open the tab group in the "Work" tab container (a feature native to Firefox only to isolate tab history, cookies, etc).
 
+### Create Bookmarks
+
 <picture>
     <img alt="create bookmark dialog" src="public/images/create_bookmark.png">
 </picture>
@@ -164,6 +165,16 @@ The *tags* section allow you to place multiple hierarchical tags (locations in t
 Fuzzy finding tags, and tab-completion can be utilized to quickly enter as many tags as desired.
 Tags are comma separated.
 If the bookmark already exists, the currently assigned tags will be prefilled, and can be removed or added to.
+
+### Edit Bookmarks
+
+<picture>
+    <img alt="edit bookmark" src="public/images/interfaces3.png">
+</picture>
+
+In the screenshot above, the edit dialog for a bookmark item is shown.
+By default this is accessed with `e` on an item.
+This is where the name, url, or tags for a bookmarked item can be edited.
 
 ### Keyboard Driven
 
