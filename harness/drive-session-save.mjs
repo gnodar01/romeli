@@ -80,6 +80,36 @@ c = await calls();
 const removed = c.find((x) => x[0] === 'tabs.remove')?.[1] ?? [];
 check(JSON.stringify([...removed].sort()) === JSON.stringify(isFirefox ? [11, 12, 13, 14, 15, 16, 17] : [11, 12, 13, 14, 15, 16]), `y: closes exactly the saved tabs, duplicates too: ${JSON.stringify(removed)}`);
 
+// ---- 4b: the session name completes from existing sessions; the prefilled name always stays first
+await page.goto(BASE + '/session.html?sessions');
+await sleep(1200);
+const pre = await page.$eval('input[placeholder^="name"]', (i) => i.value);
+const rows = () => page.$$eval('.session-input .completions .row', (els) => els.map((e) => e.textContent.trim()));
+check((await rows()).length === 0, 'untouched prefilled name: no dropdown');
+await page.keyboard.type('foo', { delay: 20 });
+await sleep(150);
+let r = await rows();
+check(r.length === 2 && r[0] === pre && r[1] === 'work/foo', `typing filters sessions, prefilled first: ${JSON.stringify(r)}`);
+await page.screenshot({ path: `${out}/save-window-complete.png` });
+await press('ArrowDown');
+await press('Tab');
+check((await page.$eval('input[placeholder^="name"]', (i) => i.value)) === 'work/foo', 'Tab completes the highlighted session');
+await page.$eval('input[placeholder^="name"]', (i) => i.select());
+await press('Backspace');
+r = await rows();
+check(r[0] === pre && r.includes('alpha') && r.includes('work') && r.includes('work/foo') && !r.some((x) => x.includes('_group')), `cleared: prefilled first, then every session: ${JSON.stringify(r)}`);
+await press('Tab');
+check((await page.$eval('input[placeholder^="name"]', (i) => i.value)) === pre, 'Tab on the first row brings the prefilled name back');
+await page.$eval('input[placeholder^="name"]', (i) => { i.select(); });
+await page.keyboard.type('alp', { delay: 20 });
+await press('ArrowDown');
+await press('Tab');
+check((await page.$eval('input[placeholder^="name"]', (i) => i.value)) === 'alpha', 'completes an existing session');
+await calls();
+await chord('Meta', 'Enter');
+const inAlpha = await where('https://example.com/c');
+check(inAlpha.includes('sessions/alpha') && (await where('https://old.example/2')).join() === 'sessions/alpha', `saved into the existing session, its old page untouched: ${inAlpha}`);
+
 // ---- 5: reopen a session from romeli. The harness tree is per page load, so seed one by hand (and poke a change event).
 await page.setViewport({ width: 1180, height: 640 });
 await page.goto(BASE + '/browser.html');

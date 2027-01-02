@@ -49,6 +49,11 @@ if (location.search.includes('dupfolders')) {
   }
 }
 
+// `?sessions`: two saved sessions already exist (for the save-window name completion)
+if (location.search.includes('sessions')) {
+  api.seed({ sessions: { alpha: { Old2: 'https://old.example/2' }, work: { foo: { Old1: 'https://old.example/1' } } } });
+}
+
 const onCreated = event(), onRemoved = event(), onChanged = event(), onMoved = event(), storageChanged = event();
 const onChildrenReordered = event(), onImportEnded = event(), onMessage = event();
 /** Lets drive scripts send a runtime message, as the background does. */

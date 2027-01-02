@@ -7,6 +7,7 @@
  * `sessions/foo/_container_<name>`. A plain tab is just `sessions/foo`. Opening a session reads those markers back
  * (`planRestore`).
  */
+import { fuzzyFilter } from './fuzzy';
 import type { Model, TagNode } from './model';
 import { normalizeName } from './store';
 import { addTag, formatPath, parsePath } from './tags';
@@ -163,4 +164,27 @@ export function planRestore(model: Model, scope: TagNode): RestoreEntry[] {
     }
   }
   return [...out.values()].sort((a, b) => a.added - b.added).map(({ added: _, ...e }) => e);
+}
+
+export interface SessionSuggestion {
+  /** The session name as typed in the save form (without `sessions/`). */
+  label: string;
+  positions: number[];
+  /** The form's original suggestion; always first. */
+  prefilled?: boolean;
+}
+
+/**
+ * Completions for the session-name field: `prefilled` (the default name) is always the first row, whether or not it
+ * matches, so it can be recovered after completing another name and clearing the field. Then every existing session
+ * (nested ones like `work/foo` too, group/container markers excluded), fuzzy-filtered by `query`.
+ */
+export function sessionSuggestions(model: Model, query: string, prefilled: string): SessionSuggestion[] {
+  const names = model
+    .allTags()
+    .filter((t) => isSessionPath(t.path) && !t.path.some((seg) => markerOf(seg)))
+    .map((t) => t.path.slice(1).join('/'))
+    .filter((n) => n !== prefilled);
+  const rest = fuzzyFilter(query.trim(), names, (n) => n).map((r) => ({ label: r.value, positions: r.match.positions }));
+  return [{ label: prefilled, positions: [], prefilled: true }, ...rest];
 }

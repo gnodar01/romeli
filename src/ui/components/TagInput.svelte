@@ -2,7 +2,7 @@
   import { applyCompletion, complete, deleteBackSegment, type CompletionState } from '../../core/complete';
   import { inputAction, type Bindings } from '../../core/keymap';
   import type { Model } from '../../core/model';
-  import Highlight from './Highlight.svelte';
+  import CompletionList from './CompletionList.svelte';
 
   let {
     model,
@@ -101,48 +101,12 @@
     onblur={() => (focused = false)}
   />
   {#if open}
-    <div class="completions scroll" bind:this={list}>
-      {#each comp.items as c, i}
-        <div class="row" class:sel={i === sel} class:new={c.isNew}>
-          {#if c.isNew}
-            {c.label} <span class="badge">[new]</span>
-          {:else}
-            <Highlight text={c.label} positions={c.positions} />
-          {/if}
-        </div>
-      {/each}
-    </div>
+    <CompletionList items={comp.items} {sel} bind:list />
   {/if}
 </div>
 
 <style>
   .tag-input {
     position: relative;
-  }
-  .completions {
-    position: absolute;
-    left: -10px;
-    right: -10px;
-    top: calc(var(--row) + 6px);
-    max-height: calc(var(--row) * 8 + 2px);
-    border: 1px solid var(--border);
-    background: var(--popup-bg);
-    z-index: 5;
-  }
-  .row {
-    padding: 0 10px;
-    color: var(--tag);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .row.new {
-    color: var(--tag-new);
-  }
-  .row.sel {
-    background: var(--line-bg);
-  }
-  .badge {
-    color: var(--dim);
   }
 </style>

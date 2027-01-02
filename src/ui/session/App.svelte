@@ -16,6 +16,7 @@
   import { plural } from '../../core/store';
   import { formatPath, normalizeTags } from '../../core/tags';
   import Confirm from '../components/Confirm.svelte';
+  import SessionInput from '../components/SessionInput.svelte';
   import TagInput from '../components/TagInput.svelte';
   import type { ConfirmLine } from '../browser/view';
 
@@ -25,7 +26,8 @@
   let bindings = $state.raw<Bindings>();
   let snap = $state.raw<WindowSnapshot>();
   let loaded = $state(false);
-  let name = $state(defaultSessionName());
+  const prefilled = defaultSessionName();
+  let name = $state(prefilled);
   let tags = $state('');
   let closeAfter = $state(false);
   let error = $state('');
@@ -141,10 +143,10 @@
       {:else}
         <div class="summary">{summary}</div>
         {#each extras as x}<div class="dim">{x}</div>{/each}
-        <label class="field">
+        <div class="field">
           <span class="label">session</span>
-          <input bind:this={nameEl} bind:value={name} spellcheck="false" placeholder="name (a/b nests)" />
-        </label>
+          <SessionInput {model} {bindings} {prefilled} bind:value={name} bind:input={nameEl} placeholder="name (a/b nests)" />
+        </div>
         <div class="field">
           <span class="label">tags</span>
           <TagInput {model} {bindings} bind:value={tags} bind:input={tagsEl} placeholder="extra tags for every tab (optional)" />
@@ -162,7 +164,7 @@
         <div class="close" class:on={closeAfter}>[{closeAfter ? 'x' : ' '}] close the saved tabs afterwards</div>
         {#if error}<div class="error">{error}</div>{/if}
         <div class="hints dim">
-          <span><b>↵</b> next field</span><span><b>Tab</b> complete tags</span>
+          <span><b>↵</b> next field</span><span><b>Tab</b> complete</span>
           <span><b>{closeKey}</b> close tabs</span>
           <span><b>{saveKey}</b> {saving ? 'saving…' : 'save'}</span><span><b>Esc</b> cancel</span>
         </div>
@@ -201,7 +203,7 @@
     color: var(--accent);
   }
   .field > :global(.tag-input),
-  .field > input {
+  .field > :global(.session-input) {
     flex: 1;
     min-width: 0;
   }

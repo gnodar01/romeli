@@ -7,6 +7,7 @@ import {
   planRestore,
   planSessionSave,
   sessionPath,
+  sessionSuggestions,
   type TabInfo,
 } from '../src/core/session';
 import { parsePath as P } from '../src/core/tags';
@@ -101,6 +102,19 @@ describe.each(FLAVORS)('%s', (flavor) => {
       // a bare session tag on an item that already sits deeper in that session is a no-op, with a warning
       const again = planSessionSave([tab(2)], P('sessions/a'), [], store.model);
       expect(again.warnings).toEqual(['Again: already tagged sessions/a/_group_g/']);
+    });
+
+    it('suggests session names: the prefilled one always first, then existing sessions fuzzy-filtered', async () => {
+      const { store } = await setup({
+        sessions: { alpha: { _group_g: { A: tab(1).url } }, work: { foo: { B: tab(2).url }, bar: { C: tab(3).url } } },
+        reading: { D: tab(4).url },
+      });
+      const names = (q: string, pre = '2026-01-01-0900') => sessionSuggestions(store.model, q, pre).map((s) => s.label);
+      expect(names('')).toEqual(['2026-01-01-0900', 'alpha', 'work', 'work/foo', 'work/bar']);
+      expect(sessionSuggestions(store.model, '', 'x')[0].prefilled).toBe(true);
+      expect(names('foo')).toEqual(['2026-01-01-0900', 'work/foo']); // prefilled stays though it doesn't match
+      expect(names('zzz')).toEqual(['2026-01-01-0900']);
+      expect(names('', 'alpha')).toEqual(['alpha', 'work', 'work/foo', 'work/bar']); // no duplicate of the prefilled name
     });
 
     it('with no tag there is nothing to save', async () => {
