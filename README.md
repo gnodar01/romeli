@@ -63,7 +63,7 @@ it does provide a good way to view different paths to the same item.
 Romeli does, and allows you to jump between them.
 
 <picture>
-    <img alt="romeli" src="public/images/multi_tags.png" height="256px">
+    <img alt="multiple tags" src="public/images/multi_tags.png">
 </picture>
 
 The picture above, on the right hand side has a list of tags.
