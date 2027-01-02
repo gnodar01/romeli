@@ -85,7 +85,7 @@ They are just inspirations for the default keybindings and for UI/UX.
 The below screenshots showcase a subset of features of the romeli interface.
 
 <picture>
-    <img alt="main view" src="public/images/interface1.png">
+    <img alt="main view" src="public/images/interfaces1.png">
 </picture>
 
 In the screenshot above, the typical three column layout can be seen.
@@ -105,11 +105,11 @@ followed by `[2/7]` which means the second item of the seven found by the search
 To the right of that is an `"R"`, which is short for the toggleable "recursive view".
 This can be seen in the middle column, where all bookmark items at the current level and below in sub-folders can be seen.
 When "recursive view" is off, you have to actually enter the folders down to where the item is to see it.
-The next item is "alpha" which means the current sort option is "alphabetical".
+The next item is `"alpha"` which means the current sort option is "alphabetical".
 Finally `"10/23"` means the tenth item, of a total of twenty three displayed items, is selected.
 
 <picture>
-    <img alt="search view" src="public/images/interface2.png">
+    <img alt="search view" src="public/images/interfaces2.png">
 </picture>
 
 In the screenshot above, a search interface is shown.
@@ -121,14 +121,14 @@ Searching by "jump", as in the screenshot, lets you fuzzy match against either.
 Pressing the `<Enter>` key will jump the cursor to the location of the matched item.
 
 <picture>
-    <img alt="edit bookmark" src="public/images/interface3.png">
+    <img alt="edit bookmark" src="public/images/interfaces3.png">
 </picture>
 
 In the screenshot above, the edit dialog for a bookmark item is shown.
 This is where the name, url, or tags for a bookmarked item can be edited.
 
 <picture>
-    <img alt="keys help" src="public/images/interface4.png">
+    <img alt="keys help" src="public/images/interfaces4.png">
 </picture>
 
 In the screenshot above, the "keys" dialog is shown.
