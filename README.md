@@ -13,7 +13,7 @@ It has no server and uses no external API.
 Since everything done in romeli is reflected in the browser's native bookmark manager, cross-device syncing is done through Firefox and Chrome's native sync mechanisms.
 Romeli is not however simply the native bookmark manager with a few extra keybindings for navigation. It introduces a number of additional features:
 * [hierarchical tag system](#hierarchical-tags) - a more robust tag system than commonly available
-* 100% [keyboard-driven](#keyboard-driven) [interface](#interface) - fully customizable, allowing operations much quicker than with the mouse, including [bulk operations](#bulk)
+* 100% [keyboard-driven](#keyboard-driven) [interface](#interface) - fully customizable, allowing operations much quicker than with the mouse, including [bulk operations](#modal)
 * [multiple customizable color themes](#color-themes) - with several popular defaults (e.g. Dracula, Alucard, Gruvbox, Nord)
 * [**romeli tabs**](#romeli-tabs) - tabs within romeli itself (not browser tabs), where each represents a different location in the bookmark tree
 * [**romeli views**](#romeli-views) - filtered views, which are subsets of the full bookmark tree created via custom expressions using `AND`, `OR`, `NOT` operators
