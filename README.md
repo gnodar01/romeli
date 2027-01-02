@@ -85,7 +85,7 @@ They are just inspirations for the default keybindings and for UI/UX.
 The below screenshots showcase a subset of features of the romeli interface.
 
 <picture>
-    <img alt="romeli" src="public/images/interface1.png" height="256px">
+    <img alt="romeli" src="public/images/interface1.png">
 </picture>
 
 In the screenshot above, the typical three column layout can be seen.
@@ -109,7 +109,7 @@ The next item is "alpha" which means the current sort option is "alphabetical".
 Finally "10/23" means the tenth item, of a total of 23 displayed items, is selected.
 
 <picture>
-    <img alt="romeli" src="public/images/interface2.png" height="256px">
+    <img alt="romeli" src="public/images/interface2.png">
 </picture>
 
 In the screenshot above, a search interface is shown.
@@ -121,21 +121,21 @@ Searching by "jump", as in the screenshot, lets you fuzzy match against either.
 Pressing the `<Enter>` key will jump the cursor to the location of the matched item.
 
 <picture>
-    <img alt="romeli" src="public/images/interface2.png" height="256px">
+    <img alt="romeli" src="public/images/interface2.png">
 </picture>
 
 In the screenshot above, the edit dialog for a bookmark item is shown.
 This is where the name, url, or tags for a bookmarked item can be edited.
 
 <picture>
-    <img alt="romeli" src="public/images/interface4.png" height="256px">
+    <img alt="romeli" src="public/images/interface4.png">
 </picture>
 
 In the screenshot above, the "keys" dialog is shown.
 By pressing `?` (by default) in the main view, the list of assigned keybindings can be seen.
 
 <picture>
-    <img alt="romeli" src="public/images/adv_open.png" height="256px">
+    <img alt="romeli" src="public/images/adv_open.png">
 </picture>
 
 In the screenshot above, the "open" dialog is shown.
@@ -152,7 +152,7 @@ An existing tab container named "Work" is selected.
 This will open the tab group in the "Work" tab container (a feature native to Firefox only to isolate tab history, cookies, etc).
 
 <picture>
-    <img alt="romeli" src="public/images/create_bookmark.png" height="256px">
+    <img alt="romeli" src="public/images/create_bookmark.png">
 </picture>
 
 In the screenshot above, the "new bookmark" dialog is shown.
@@ -174,7 +174,7 @@ Actions may have multiple keybindings mapped to them.
 All actions can have custom keybindings, configurable in the settings page.
 
 <picture>
-    <img alt="romeli" src="public/images/keybindings.png" height="256px">
+    <img alt="romeli" src="public/images/keybindings.png">
 </picture>
 
 For example "Open in current tab" simply requires pressing `o` on a bookmark item.
@@ -183,7 +183,7 @@ For example "Open in current tab" simply requires pressing `o` on a bookmark ite
 When pressing `g`, a small dialog appears with a variety of subsequent key presses.
 
 <picture>
-    <img alt="romeli" src="public/images/g_dialog.png" height="256px">
+    <img alt="romeli" src="public/images/g_dialog.png">
 </picture>
 
 Pressing `h` will jump to the top-level tags (root of the bookmark tree).
@@ -197,7 +197,7 @@ They all do the same thing.
 Keybindings is stored in a JSON format, and can be imported/exported in the settings.
 
 <picture>
-    <img alt="romeli" src="public/images/keybindings_json.png" height="256px">
+    <img alt="romeli" src="public/images/keybindings_json.png">
 </picture>
 
 ### Modal
@@ -233,7 +233,7 @@ Alucard is a preset which the light variant of dracula.
 [Gruvbox](https://gruvbox.org/) and [Nord](https://www.nordtheme.com/) are also provided as presets.
 
 <picture>
-    <img alt="romeli" src="public/images/theme_switch.gif" height="256px">
+    <img alt="romeli" src="public/images/theme_switch.gif">
 </picture>
 
 You are not limited to the presets, and can devise your own color palette.
@@ -248,17 +248,17 @@ You are not limited to this.
 You can assign a role a different palette color, or assign it a completely custom color.
 
 <picture>
-    <img alt="romeli" src="public/images/palette.png" width="256px">
+    <img alt="romeli" src="public/images/palette.png">
 </picture>
 
 <picture>
-    <img alt="romeli" src="public/images/roles.png" width="256px">
+    <img alt="romeli" src="public/images/roles.png">
 </picture>
 
 The theme definition is stored in a JSON format, and can be imported/exported in the settings.
 
 <picture>
-    <img alt="romeli" src="public/images/theme_json.png" width="256px">
+    <img alt="romeli" src="public/images/theme_json.png">
 </picture>
 
 ## Romeli Tabs
@@ -271,15 +271,15 @@ These are tabs within the romeli UI itself, and have nothing to do with tabs in 
 The screenshots below show three romeli tabs open at different locations of the bookmark tree.
 
 <picture>
-    <img alt="romeli" src="public/images/tab1.png" width="256px">
+    <img alt="romeli" src="public/images/tab1.png">
 </picture>
 
 <picture>
-    <img alt="romeli" src="public/images/tab2.png" width="256px">
+    <img alt="romeli" src="public/images/tab2.png">
 </picture>
 
 <picture>
-    <img alt="romeli" src="public/images/tab3.png" width="256px">
+    <img alt="romeli" src="public/images/tab3.png">
 </picture>
 
 By default, tabs can be navigated by pressing `]` to go right, `[` to go left.
@@ -295,7 +295,7 @@ That's sort of the whole point of tags.
 The screenshot below shows filtering for the "graphics" tag using Firefox's native bookmark manager.
 
 <picture>
-    <img alt="romeli" src="public/images/native_tags.png" width="256px">
+    <img alt="romeli" src="public/images/native_tags.png">
 </picture>
 
 Firefox is quite limited in retrieving items by tags, even compared to other simple (non-hierarchical) tag systems.
@@ -319,7 +319,7 @@ The left column is the list of variables or views.
 The right column is the list of tags and the logical operators being performed on them, for the currently selected variable or view on the left.
 
 <picture>
-    <img alt="romeli" src="public/images/varset.png" width="256px">
+    <img alt="romeli" src="public/images/varset.png">
 </picture>
 
 When entering the "varset" tab, the left hand column is focused.
@@ -354,7 +354,7 @@ If instead the `&` operator was used, only items appearing in exactly both of `p
 If instead the `^` operator was used, items appearing exclusively in only `programming/graphics` or `programming/gaming`, but not both, would be returned.
 
 <picture>
-    <img alt="romeli" src="public/images/viewset.png" width="256px">
+    <img alt="romeli" src="public/images/viewset.png">
 </picture>
 
 The screenshot above shows the "viewset" tab.
@@ -424,20 +424,20 @@ All views and variables, along with their expressions, made in the UI are availa
 They can also be edited in the settings, and the UI will reflect it (so long as the syntax is valid).
 
 <picture>
-    <img alt="romeli" src="public/images/views_dsl.png" width="256px">
+    <img alt="romeli" src="public/images/views_dsl.png">
 </picture>
 
 All views defined in the view editor are available in the main view to select.
 By default pressing `T` will show the list of views defined.
 
 <picture>
-    <img alt="romeli" src="public/images/views_tab_select.png" width="256px">
+    <img alt="romeli" src="public/images/views_tab_select.png">
 </picture>
 
 Selecting one and pressing `<Enter>` will evaluate the logical expression, and open a new romeli tab with only the subtree matching the expression.
 
 <picture>
-    <img alt="romeli" src="public/images/views_tab_display.png" width="256px">
+    <img alt="romeli" src="public/images/views_tab_display.png">
 </picture>
 
 ### View Exports
@@ -447,7 +447,7 @@ In either the view selection menu, or in a view tab, pressing `E` (by default) w
 The dialog shows different export formats to choose from.
 
 <picture>
-    <img alt="romeli" src="public/images/views_export_dialog.png" width="256px">
+    <img alt="romeli" src="public/images/views_export_dialog.png">
 </picture>
 
 The "importable bookmarks" option is a very simple (unstyled) `.html` file.
@@ -468,7 +468,7 @@ Simply drag and drop the `.html` file in a browser or other application capable 
 The screenshot below is the "game_programming" view from above, exported as a "web page", with the default dracula theme set.
 
 <picture>
-    <img alt="romeli" src="public/images/views_export_dialog.png" width="256px">
+    <img alt="romeli" src="public/images/views_export_dialog.png">
 </picture>
 
 Only views can be exported, however there is nothing stopping you from creating a view that includes all of your bookmarks.
@@ -482,7 +482,7 @@ Extra tags can be provided if desired.
 Any items already bookmarked elsewhere will simply be given the extra session and optional extra tags.
 
 <picture>
-    <img alt="romeli" src="public/images/create_session.png" width="256px">
+    <img alt="romeli" src="public/images/create_session.png">
 </picture>
 
 Sessions are special in romeli.
@@ -494,7 +494,7 @@ Items in a window that are not associated with a tab container or group are just
 Items associated with a group and/or container are placed within the respective `_group` and/or `_container` sub-folder.
 
 <picture>
-    <img alt="romeli" src="public/images/sessions.png" width="256px">
+    <img alt="romeli" src="public/images/sessions.png">
 </picture>
 
 Opening a session is also special.
@@ -505,7 +505,7 @@ If other options are chosen, it will override the default function.
 For instance all tabs in the session can be assigned to a new group or existing container.
 
 <picture>
-    <img alt="romeli" src="public/images/open_session.png" width="256px">
+    <img alt="romeli" src="public/images/open_session.png">
 </picture>
 
 Sessions can be created and edited manually in romeli itself, rather than the assigned "save session" global hotkey.
