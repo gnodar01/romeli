@@ -16,6 +16,7 @@
   } from '../../adapter/openMenu';
   import type { GroupInfo } from '../../adapter/openTarget';
   import { KeyResolver, bindingsFor, type Action, type Bindings } from '../../core/keymap';
+  import { clearLineKey } from '../lib/inputKeys';
   import { KeyFeed } from '../lib/keys.svelte';
   import RowList from './RowList.svelte';
   import WrapInput from './WrapInput.svelte';
@@ -124,7 +125,7 @@
     if (e.key === 'Enter' || e.key === 'Escape') {
       e.preventDefault();
       editing = false;
-    }
+    } else clearLineKey(bindings, e);
   }
 
   $effect(() => {
@@ -148,7 +149,7 @@
           {:else if r.kind === 'text'}
             {#if editing}
               <span class="lead">new group:</span>
-              <span class="field"><WrapInput bind:el={field} bind:value={st.name} placeholder="name" onkeydown={fieldKeys} /></span>
+              <span class="field editing"><WrapInput bind:el={field} bind:value={st.name} placeholder="name" onkeydown={fieldKeys} /></span>
             {:else}
               <span class="name">{st.name ? `new group: ${st.name}` : r.label}</span>
             {/if}
@@ -207,6 +208,14 @@
   .field {
     flex: 1;
     min-width: 0;
+  }
+  /* Typing in the cursor row: an inset box in the normal colors, so the text cursor (pink) isn't drawn on the cursor row's background. */
+  .field.editing {
+    background: var(--bg);
+    padding: 0 4px;
+  }
+  .menu :global(.active .row.cursor .field.editing textarea) {
+    color: var(--fg);
   }
   .foot {
     margin-top: 4px;

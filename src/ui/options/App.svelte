@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { createStore, createViewStore, DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from '../../adapter/browser';
+  import { bindingsOf, createStore, createViewStore, DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from '../../adapter/browser';
   import {
     ACTIONS,
     DEFAULT_BINDINGS,
@@ -18,6 +18,7 @@
   import { formatPath } from '../../core/tags';
   import { platform } from '../../platform';
   import { ext } from '../../platform/ext';
+  import { clearLineKey } from '../lib/inputKeys';
   import Commented from './Commented.svelte';
   import TextIO from './TextIO.svelte';
   import ThemeEditor from './ThemeEditor.svelte';
@@ -226,7 +227,12 @@
   }
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && status?.error && (status = null)} />
+<svelte:window
+  onkeydown={(e) => {
+    if (e.key === 'Escape' && status?.error) status = null;
+    else clearLineKey(bindingsOf(settings), e);
+  }}
+/>
 
 <main>
   <h1><span class="pink">romeli</span> <span class="dim">· settings</span></h1>

@@ -3,6 +3,7 @@
   import { deleteBackSegment } from '../../core/complete';
   import { KeyResolver, bindingsFor, eventToKey, inputAction, type Action, type Bindings } from '../../core/keymap';
   import type { PickerRow } from '../browser/view';
+  import { clearField } from '../lib/inputKeys';
   import Highlight from './Highlight.svelte';
   import WrapInput from './WrapInput.svelte';
   import { KeyFeed } from '../lib/keys.svelte';
@@ -103,7 +104,8 @@
     if (act) {
       e.preventDefault();
       if (act === 'complete') complete();
-      else deleteBackQuery();
+      else if (act === 'deleteBack') deleteBackQuery();
+      else clearField(input!);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (rows[sel]) onPick(rows[sel].value, e.shiftKey);
@@ -118,9 +120,6 @@
     } else if (e.key === 'ArrowUp' || (ctrl && (e.key === 'p' || e.key === 'k'))) {
       e.preventDefault();
       sel = Math.max(0, sel - 1);
-    } else if (ctrl && e.key === 'u') {
-      e.preventDefault();
-      q = '';
     }
   }
 </script>

@@ -65,6 +65,13 @@ check(JSON.stringify(names(c)) === '["tabs.create"]', `O → work, Space again: 
 
 // new group: Space edits the name in the row, Enter leaves the field, Enter opens
 await press('O'); await downs(5); await press(' ');
+await page.keyboard.type('junk');
+await page.screenshot({ path: `${out}/open-in-new-group-editing.png` });
+const fieldBg = await page.$eval('.field.editing', (e) => getComputedStyle(e).backgroundColor);
+const fieldFg = await page.$eval('.field.editing textarea', (e) => getComputedStyle(e).color);
+check(fieldBg === 'rgb(40, 42, 54)' && fieldFg === 'rgb(248, 248, 242)', `new group field is an inset box in the normal colors: ${fieldBg} / ${fieldFg}`);
+await page.keyboard.down('Control'); await press('u'); await page.keyboard.up('Control');
+check((await page.$eval('.field.editing textarea', (e) => e.value)) === '', 'new group: C-u clears the field');
 await page.keyboard.type('session'); await press('Enter');
 check((await html()).includes('new group: session'), 'new group: the typed name stays in the row');
 await press(' '); await page.keyboard.type('2'); await press('Escape'); // Space re-enters the field; Esc leaves it

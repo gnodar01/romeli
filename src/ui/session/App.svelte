@@ -16,6 +16,7 @@
   import { plural } from '../../core/store';
   import { formatPath, normalizeTags } from '../../core/tags';
   import Confirm from '../components/Confirm.svelte';
+  import { clearLineKey } from '../lib/inputKeys';
   import SessionInput from '../components/SessionInput.svelte';
   import TagInput from '../components/TagInput.svelte';
   import type { ConfirmLine } from '../browser/view';
@@ -129,7 +130,7 @@
       // by physical key: ⌥C types "ç" on a Mac
       e.preventDefault();
       void toggleClose();
-    }
+    } else clearLineKey(bindings!, e);
   }
 </script>
 

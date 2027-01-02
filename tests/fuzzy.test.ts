@@ -92,6 +92,7 @@ describe('keymap', () => {
     expect(inputAction(DEFAULT_BINDINGS, ev('Tab'))).toBe('complete');
     expect(inputAction(DEFAULT_BINDINGS, ev('Tab', { shiftKey: true }))).toBe(null);
     expect(inputAction(DEFAULT_BINDINGS, ev('w', { ctrlKey: true }))).toBe('deleteBack');
+    expect(inputAction(DEFAULT_BINDINGS, ev('u', { ctrlKey: true }))).toBe('clearLine');
     const b = mergeBindings({ complete: ['<C-l>'], deleteBack: ['<C-h>', 'gg'] });
     expect(inputAction(b, ev('Tab'))).toBe(null);
     expect(inputAction(b, ev('l', { ctrlKey: true }))).toBe('complete');

@@ -96,6 +96,7 @@ export const ACTIONS = {
   // text input (search boxes, the tags field)
   complete: 'Complete with the highlighted suggestion (search boxes, tags field)',
   deleteBack: 'Delete back to the previous tag; in jump, the item first (search boxes, tags field)',
+  clearLine: 'Clear the whole text field (every single-line text field)',
   // misc
   undo: 'Undo',
   redo: 'Redo',
@@ -122,7 +123,7 @@ export const ACTION_GROUPS: [string, Action[]][] = [
   ['tabs', ['tabNew', 'tabClose', 'tabPrev', 'tabNext', 'tabMoveLeft', 'tabMoveRight', 'tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'tab6', 'tab7', 'tab8', 'tab9']],
   ['clipboard', ['copyUrl', 'copyTitle', 'copyPath']],
   ['views', ['views', 'viewEditor', 'goPrimary', 'exportView', 'toggleNot', 'cycleOp']],
-  ['text input', ['complete', 'deleteBack']],
+  ['text input', ['complete', 'deleteBack', 'clearLine']],
   ['misc', ['help', 'escape', 'quit', 'quitClear']],
 ];
 export type Bindings = Record<Action, string[]>;
@@ -131,7 +132,7 @@ export type Bindings = Record<Action, string[]>;
  * Where keys are read: the main browser, a (read-only) view tab, the views dialog, and the view
  * editor's list and expression columns. Each action has one binding list, shared by every screen
  * it works in, so rebinding `j` moves it everywhere; keys only need to be unique per screen.
- * `input` is every text box with suggestions (the pickers and the tags field); see `inputAction`.
+ * `input` is every text box (the keys that act inside a field); see `inputAction`.
  */
 export type Screen = 'main' | 'viewTab' | 'dialog' | 'editorList' | 'editorExpr' | 'input';
 export const SCREENS: readonly Screen[] = ['main', 'viewTab', 'dialog', 'editorList', 'editorExpr', 'input'];
@@ -144,7 +145,7 @@ export const MUTATING: ReadonlySet<Action> = new Set<Action>([
 const EDITOR_ONLY: Action[] = ['toggleNot', 'cycleOp'];
 /** Only in view tabs (and, for exporting, the views dialog). */
 const VIEW_TAB_ONLY: Action[] = ['goPrimary', 'exportView'];
-const INPUT: Action[] = ['complete', 'deleteBack'];
+const INPUT: Action[] = ['complete', 'deleteBack', 'clearLine'];
 const LIST: Action[] = [
   'up', 'down', 'top', 'bottom', 'halfUp', 'halfDown', 'pageUp', 'pageDown',
   'toggleSelect', 'visual', 'visualUnset', 'selectAll', 'invertSelection',
@@ -261,6 +262,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   quitClear: ['Q'],
   complete: ['<Tab>'],
   deleteBack: ['<C-w>'],
+  clearLine: ['<C-u>'],
 };
 
 const NAMED: Record<string, string> = {
@@ -311,7 +313,7 @@ export function eventToKey(e: KeyEventLike): string | null {
   return mods ? `<${mods}${key}>` : key;
 }
 
-export type InputAction = 'complete' | 'deleteBack';
+export type InputAction = 'complete' | 'deleteBack' | 'clearLine';
 
 /** The text-input action a key press triggers. Inputs take single keys only: longer sequences never match. */
 export function inputAction(bindings: Bindings, e: KeyEventLike): InputAction | null {

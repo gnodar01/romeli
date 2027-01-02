@@ -5,6 +5,7 @@
   import type { Model } from '../../core/model';
   import { formatPath, normalizeTags } from '../../core/tags';
   import type { TagPath } from '../../core/types';
+  import { clearLineKey } from '../lib/inputKeys';
   import TagInput from './TagInput.svelte';
 
   let {
@@ -90,7 +91,7 @@
       e.preventDefault();
       e.stopPropagation();
       onCancel();
-    }
+    } else clearLineKey(bindings, e);
   }
 </script>
 

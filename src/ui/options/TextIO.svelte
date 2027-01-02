@@ -25,7 +25,7 @@
   }
 </script>
 
-<textarea class="json scroll" bind:value spellcheck="false" {rows}></textarea>
+<textarea class="json scroll" data-multiline bind:value spellcheck="false" {rows}></textarea>
 <div class="toolbar">
   <button onclick={onApply}>{applyLabel}</button>
   <button onclick={copy}>copy</button>

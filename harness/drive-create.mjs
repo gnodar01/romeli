@@ -37,6 +37,25 @@ await sleep(600);
 console.log('locations:', await page.evaluate(() => window.__api.locations('https://github.com/sharkdp/fd')));
 console.log('calls:', JSON.stringify(await page.evaluate(() => window.__calls)));
 
+// C-u clears whichever field has focus (name, url, tags)
+await page.goto(BASE + '/create.html?url=' + encodeURIComponent('https://yazi-rs.github.io'));
+await sleep(1000);
+const clearKey = async () => { await page.keyboard.down('Control'); await press('u'); await page.keyboard.up('Control'); };
+for (const [label, sel] of [['tags', '.tag-input input'], ['name', 'input[placeholder^="(defaults"]'], ['url', 'input.url']]) {
+  await page.focus(sel);
+  check(!!(await page.$eval(sel, (i) => i.value)), `${label} field has text before C-u`);
+  await clearKey();
+  check((await page.$eval(sel, (i) => i.value)) === '', `C-u clears the ${label} field`);
+}
+await page.goto(BASE + '/create.html?url=' + encodeURIComponent('https://github.com/sharkdp/fd') + '&title=fd');
+await sleep(800);
+await page.focus('input[placeholder^="(defaults"]');
+await clearKey();
+await page.keyboard.down('Meta'); await press('z'); await page.keyboard.up('Meta');
+const afterUndo = await page.$eval('input[placeholder^="(defaults"]', (i) => i.value);
+// (puppeteer can't trigger editing commands such as undo in Chrome, so this is only checked on Firefox)
+if ((process.env.TARGET ?? 'firefox') === 'firefox') check(afterUndo === 'fd', `the browser's own undo brings back what C-u cleared: ${JSON.stringify(afterUndo)}`);
+
 // existing URL → edit mode
 await page.goto(BASE + '/create.html?url=' + encodeURIComponent('https://yazi-rs.github.io'));
 await sleep(1000);
@@ -55,6 +74,13 @@ await page.goto(BASE + '/options.html');
 await sleep(1000);
 await page.screenshot({ path: `${out}/12-options.png` });
 console.log('option rows:', await page.$$eval('.table .row', (r) => r.length));
+await page.type('input.filter', 'abc'); await sleep(100);
+await page.keyboard.down('Control'); await press('u'); await page.keyboard.up('Control');
+check((await page.$eval('input.filter', (i) => i.value)) === '', 'options: C-u clears a single-line field');
+const jsonBefore = await page.$eval('textarea.json', (t) => t.value);
+await page.focus('textarea.json');
+await page.keyboard.down('Control'); await press('u'); await page.keyboard.up('Control');
+check((await page.$eval('textarea.json', (t) => t.value)) === jsonBefore, 'options: C-u leaves the multi-line JSON box alone');
 console.log('ERRORS:', errors);
 done(errors);
 await browser.close();

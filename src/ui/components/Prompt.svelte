@@ -1,11 +1,14 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
+  import type { Bindings } from '../../core/keymap';
+  import { clearLineKey } from '../lib/inputKeys';
   import WrapInput from './WrapInput.svelte';
 
   let {
     title,
     value = '',
     hint = '',
+    bindings,
     onInput,
     onSubmit,
     onCancel,
@@ -13,6 +16,7 @@
     title: string;
     value?: string;
     hint?: string;
+    bindings: Bindings;
     onInput?: (v: string) => void;
     onSubmit: (v: string) => void;
     onCancel: () => void;
@@ -34,11 +38,7 @@
     } else if (e.key === 'Escape') {
       e.preventDefault();
       onCancel();
-    } else if (e.ctrlKey && e.key === 'u') {
-      e.preventDefault();
-      v = '';
-      onInput?.(v);
-    }
+    } else clearLineKey(bindings, e);
   }
 </script>
 

@@ -12,7 +12,7 @@
 </script>
 
 {#if o?.kind === 'prompt'}
-  <Prompt {...o} />
+  <Prompt {...o} {bindings} />
 {:else if o?.kind === 'confirm'}
   <Confirm title={o.title} lines={o.lines} onAnswer={o.onAnswer} />
 {:else if o?.kind === 'picker'}
