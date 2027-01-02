@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { parseTagInput } from '../../core/complete';
-  import type { Bindings } from '../../core/keymap';
+  import { keyName, type Bindings } from '../../core/keymap';
   import type { Model } from '../../core/model';
   import { formatPath, normalizeTags } from '../../core/tags';
   import type { TagPath } from '../../core/types';
@@ -122,8 +122,8 @@
   </div>
   {#if error}<div class="error">{error}</div>{/if}
   <div class="hints dim">
-    <span><b>Tab</b> complete</span><span><b>↑↓</b> cycle</span><span><b>,</b> next tag</span>
-    <span><b>C-w</b> back a level</span><span><b>↵</b> next field</span>
+    <span><b>{keyName(bindings, 'complete')}</b> complete</span><span><b>↑↓</b> cycle</span><span><b>,</b> next tag</span>
+    <span><b>{keyName(bindings, 'deleteBack')}</b> back a level</span><span><b>↵</b> next field</span>
     <span><b>{saveKey}</b> {saving ? 'saving…' : 'save'}</span><span><b>Esc</b> cancel</span>
   </div>
 </div>

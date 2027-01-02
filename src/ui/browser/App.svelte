@@ -27,7 +27,7 @@
   import { platform } from '../../platform';
   import { ext } from '../../platform/ext';
   import { fuzzyFilter } from '../../core/fuzzy';
-  import { KeyResolver, MUTATING, bindingsFor, type Action, type Screen } from '../../core/keymap';
+  import { KeyResolver, MUTATING, bindingsFor, keyName, type Action, type Screen } from '../../core/keymap';
   import { Model, type TagNode } from '../../core/model';
   import { SESSIONS_ROOT, isSessionPath, planRestore, type RestoreEntry } from '../../core/session';
   import { OpError, normalizeName, plural, type OpResult } from '../../core/store';
@@ -98,6 +98,9 @@
   let model = $state.raw<Model>(new Model());
   let defs = $state.raw<ViewDefs>(EMPTY_DEFS);
   let settings = $state.raw<Settings>(DEFAULT_SETTINGS);
+  /** The effective keymap, for hints that name keys. */
+  const bindings = $derived(bindingsOf(settings));
+  const key = (...actions: Action[]) => keyName(bindings, ...actions);
   let favicons = $state.raw<Favicons>({});
   let resolvers = resolversOf(DEFAULT_SETTINGS);
   let tabs = $state<Tab[]>([newTab()]);
@@ -186,7 +189,7 @@
       ti++;
     }
     trimPaths();
-    say('session restored · Q quits and forgets it');
+    say(`session restored · ${key('quitClear')} quits and forgets it`);
     return true;
   }
 
@@ -238,7 +241,7 @@
     if (bad.length) {
       lines.push(
         `${plural(bad.length, 'folder name')} contain "," or "/", which also separate tags.`,
-        'Rename "," → ";" and "/" → "|"?  (u undoes)',
+        `Rename "," → ";" and "/" → "|"?  (${key('undo')} undoes)`,
         ...list(bad, (t) => ({ text: `▸ ${formatPath(t.path)}`, sub: `→ ${normalizeName(t.name)}/` })),
       );
     }
@@ -246,7 +249,7 @@
       lines.push(
         ...(lines.length ? ['\u00a0'] : []),
         `${plural(folders.length, 'tag')} ${folders.length === 1 ? 'is' : 'are'} several folders with the same name side by side.`,
-        'Merge each into one folder holding everything?  (u undoes)',
+        `Merge each into one folder holding everything?  (${key('undo')} undoes)`,
         ...list(folders, (t) => ({ text: `▸ ${formatPath(t.path)}`, sub: `${t.ids.length} folders` })),
       );
     }
@@ -254,7 +257,7 @@
       lines.push(
         ...(lines.length ? ['\u00a0'] : []),
         `${plural(dups.length, 'bookmark')} ${dups.length === 1 ? 'is a duplicate' : 'are duplicates'} of another in the same folder.`,
-        `Remove ${dups.length === 1 ? 'it' : 'them'}, keeping the oldest?  (u undoes)`,
+        `Remove ${dups.length === 1 ? 'it' : 'them'}, keeping the oldest?  (${key('undo')} undoes)`,
         ...list(dups, (c) => ({ text: `· ${c.title || c.url}`, sub: `in ${formatPath(c.tag.path)}` })),
       );
     }
@@ -556,7 +559,7 @@
 
   function editTags() {
     const e = hovered;
-    if (!e || e.kind !== 'item') return say('e edits a bookmark; use r to rename a tag', 'warn');
+    if (!e || e.kind !== 'item') return say(`${key('editTags')} edits a bookmark; use ${key('rename')} to rename a tag`, 'warn');
     const item = e.item;
     const tags = formatTagList(item.tags.filter((t) => t.length));
     form = {
@@ -669,7 +672,7 @@
     if (!MOTIONS.has(action) && nav.visual && !['visual', 'visualUnset', 'escape', 'yank', 'cut', 'delete', 'deleteAll', 'open', 'openClose', 'openNew', 'openNewClose', 'openIn'].includes(action)) {
       nav.commitVisual();
     }
-    if (nav.exec(action, { overlays, pageRows: pageRows(), onMiss: (q) => say(`no match for "${q}"`, 'warn') })) return;
+    if (nav.exec(action, { overlays, bindings, pageRows: pageRows(), onMiss: (q) => say(`no match for "${q}"`, 'warn') })) return;
     const e = hovered;
     switch (action) {
       case 'parent':
@@ -774,7 +777,7 @@
         }
         clip = { mode: action, refs };
         nav.clearSelection();
-        return say(`${action === 'yank' ? 'yanked' : 'cut'} ${plural(refs.length, 'entry', 'entries')} · p to paste`);
+        return say(`${action === 'yank' ? 'yanked' : 'cut'} ${plural(refs.length, 'entry', 'entries')} · ${key('paste')} to paste`);
       }
       case 'paste':
         return paste(cur.path);
@@ -883,13 +886,13 @@
       }
 
       case 'views':
-        if (!defs.views.length) return say('no views yet · K to create one', 'warn');
+        if (!defs.views.length) return say(`no views yet · ${key('viewEditor')} to create one`, 'warn');
         dialog = true;
         return;
       case 'exportView': {
         const def = tabView;
         if (!def) return;
-        return pickExport(overlays, [def.name], (format, how) =>
+        return pickExport(overlays, bindings, [def.name], (format, how) =>
           void runExport({ model, defs, views: [def], format, how, sort: { sort: settings.sort, reverse: settings.reverse, tagsFirst: settings.tagsFirst }, say }),
         );
       }
@@ -943,7 +946,7 @@
     {defs}
     store={views}
     history={editorHistory}
-    bindings={bindingsOf(settings)}
+    {bindings}
     onDefs={setDefs}
     onOpen={(id) => {
       screen = 'browser';
@@ -977,7 +980,7 @@
         {favicons}
         {mark}
         find={nav.find?.query ?? ''}
-        empty={!loaded ? 'loading…' : nav.filter ? `no match for "${nav.filter}"` : tab.view ? (tabView ? 'nothing matches this view' : 'this view was deleted') : 'empty · a to create'}
+        empty={!loaded ? 'loading…' : nav.filter ? `no match for "${nav.filter}"` : tab.view ? (tabView ? 'nothing matches this view' : 'this view was deleted') : `empty · ${key('create')} to create`}
       />
     </section>
     <section class="col preview">
@@ -1005,7 +1008,7 @@
     <WhichKey pending={keys.pending} />
   {/if}
 
-  <OverlayView {overlays} bindings={bindingsOf(settings)} />
+  <OverlayView {overlays} {bindings} />
   {#if form}
     {@const o = form}
     <div class="overlay-backdrop">
@@ -1017,14 +1020,14 @@
         tags={o.tags}
         focus={o.focus}
         favicon={faviconFor(favicons, o.url)}
-        bindings={bindingsOf(settings)}
+        {bindings}
         onSave={(u, t, list) => saveForm(o.editing, u, t, list)}
         onCancel={() => (form = null)}
       />
     </div>
   {/if}
   {#if dialog}
-    <ViewsDialog {model} {defs} bindings={bindingsOf(settings)} onOpen={openViews} onClose={() => (dialog = false)} />
+    <ViewsDialog {model} {defs} {bindings} onOpen={openViews} onClose={() => (dialog = false)} />
   {/if}
 </div>
 {/if}

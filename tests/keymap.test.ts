@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { descriptionParts } from '../src/core/text';
-import { DEFAULT_BINDINGS, eventToKey, formatBindings, fullBindings, platformWarnings, sanitizeBindings } from '../src/core/keymap';
+import { DEFAULT_BINDINGS, eventToKey, formatBindings, formatKey, fullBindings, keyName, mergeBindings, platformWarnings, sanitizeBindings } from '../src/core/keymap';
 
 const ev = (key: string, mods: Partial<Record<'ctrlKey' | 'altKey' | 'metaKey' | 'shiftKey', boolean>> = {}, code?: string) => ({
   key,
@@ -71,5 +71,26 @@ describe('descriptionParts', () => {
       { text: '(here)', comment: true },
     ]);
     expect(descriptionParts('Undo')).toEqual([{ text: 'Undo', comment: false }]);
+  });
+});
+
+describe('key names in hints', () => {
+  it('formats single keys, sequences and named keys', () => {
+    expect(formatKey('j')).toBe('j');
+    expect(formatKey('gg')).toBe('gg');
+    expect(formatKey('<C-w>')).toBe('C-w');
+    expect(formatKey('<Space>')).toBe('Space');
+    expect(formatKey('<Esc>')).toBe('Esc');
+    expect(formatKey('<Enter>')).toBe('↵');
+    expect(formatKey('<S-Enter>')).toBe('S-↵');
+    expect(formatKey('<C-u>gg')).toBe('C-u g g');
+  });
+
+  it('uses the first binding of each action, following the settings', () => {
+    expect(keyName(DEFAULT_BINDINGS, 'down', 'up')).toBe('j/k');
+    expect(keyName(DEFAULT_BINDINGS, 'toggleSelect')).toBe('Space');
+    const b = mergeBindings({ down: ['<C-n>', 'j'], up: [], quit: ['Q'] });
+    expect(keyName(b, 'down', 'up')).toBe('C-n/–');
+    expect(keyName(b, 'quit')).toBe('Q');
   });
 });

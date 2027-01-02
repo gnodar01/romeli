@@ -1,5 +1,5 @@
 import { fuzzyFilter } from '../../core/fuzzy';
-import type { Action } from '../../core/keymap';
+import { keyName, type Action, type Bindings } from '../../core/keymap';
 import { findMatch } from '../browser/view';
 import type { Overlays } from './overlays.svelte';
 
@@ -150,11 +150,11 @@ export class ListNav<E extends Keyed = Keyed> {
   }
 
   /** `/`: live find in a prompt. Esc puts the cursor back and clears the highlights. */
-  startFind(overlays: Overlays, backward: boolean, onMiss: (q: string) => void) {
+  startFind(overlays: Overlays, bindings: Bindings, backward: boolean, onMiss: (q: string) => void) {
     const start = this.cursor;
     const startHover = this.hover;
     void overlays
-      .prompt(backward ? 'Find previous' : 'Find', '', 'smart-case · Enter keeps highlights · n/N next/prev · Esc clears', (q) => {
+      .prompt(backward ? 'Find previous' : 'Find', '', `smart-case · Enter keeps highlights · ${keyName(bindings, 'findNext', 'findPrevMatch')} next/prev · Esc clears`, (q) => {
         this.find = { query: q, backward };
         if (!this.jumpToMatch(q, backward, start, true)) onMiss(q);
       })
@@ -184,7 +184,7 @@ export class ListNav<E extends Keyed = Keyed> {
    * The list actions every screen shares: motion, selection, find and filter. Returns false for
    * anything else, which the caller handles.
    */
-  exec(action: Action, ctx: { overlays: Overlays; pageRows: number; onMiss: (q: string) => void }): boolean {
+  exec(action: Action, ctx: { overlays: Overlays; bindings: Bindings; pageRows: number; onMiss: (q: string) => void }): boolean {
     const half = Math.ceil(ctx.pageRows / 2);
     const e = this.hovered;
     switch (action) {
@@ -234,7 +234,7 @@ export class ListNav<E extends Keyed = Keyed> {
         break;
       case 'find':
       case 'findPrev':
-        this.startFind(ctx.overlays, action === 'findPrev', ctx.onMiss);
+        this.startFind(ctx.overlays, ctx.bindings, action === 'findPrev', ctx.onMiss);
         break;
       case 'findNext':
       case 'findPrevMatch':

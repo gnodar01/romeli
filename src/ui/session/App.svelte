@@ -10,7 +10,7 @@
     type WindowSnapshot,
   } from '../../adapter/browser';
   import { parseTagInput } from '../../core/complete';
-  import type { Bindings } from '../../core/keymap';
+  import { keyName, type Bindings } from '../../core/keymap';
   import type { Model } from '../../core/model';
   import { defaultSessionName, planSessionSave, sessionPath } from '../../core/session';
   import { plural } from '../../core/store';
@@ -165,7 +165,7 @@
         <div class="close" class:on={closeAfter}>[{closeAfter ? 'x' : ' '}] close the saved tabs afterwards</div>
         {#if error}<div class="error">{error}</div>{/if}
         <div class="hints dim">
-          <span><b>↵</b> next field</span><span><b>Tab</b> complete</span>
+          <span><b>↵</b> next field</span><span><b>{keyName(bindings, 'complete')}</b> complete</span>
           <span><b>{closeKey}</b> close tabs</span>
           <span><b>{saveKey}</b> {saving ? 'saving…' : 'save'}</span><span><b>Esc</b> cancel</span>
         </div>

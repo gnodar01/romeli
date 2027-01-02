@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fuzzyFilter } from '../../core/fuzzy';
-  import { KeyResolver, bindingsFor, type Action, type Bindings } from '../../core/keymap';
+  import { KeyResolver, bindingsFor, keyName, type Action, type Bindings } from '../../core/keymap';
   import type { Model } from '../../core/model';
   import { plural, type UndoEntry } from '../../core/store';
   import { deleteBackTag } from '../../core/complete';
@@ -307,7 +307,7 @@
     if (!def || !rows.length) return;
     clip = { mode, what: 'terms', kind, defId: def.id, idxs: rows.map((r) => r.index), terms: rows.map((r) => r.term) };
     expr.clearSelection();
-    say(`${mode === 'yank' ? 'yanked' : 'cut'} ${plural(rows.length, 'row')} · p to put`);
+    say(`${mode === 'yank' ? 'yanked' : 'cut'} ${plural(rows.length, 'row')} · ${keyName(bindings, 'paste')} to put`);
   }
 
   async function putRows() {
@@ -345,10 +345,10 @@
     if (!MOTIONS.has(action) && nav.visual && !['visual', 'visualUnset', 'escape', 'yank', 'cut', 'delete', 'toggleNot', 'cycleOp'].includes(action)) {
       nav.commitVisual();
     }
-    if (nav.exec(action, { overlays, pageRows: pageRows(), onMiss: (q) => say(`no match for "${q}"`, 'warn') })) return;
+    if (nav.exec(action, { overlays, bindings, pageRows: pageRows(), onMiss: (q) => say(`no match for "${q}"`, 'warn') })) return;
     switch (action) {
       case 'enter':
-        if (!current) return say(`no ${noun} here · a to add one`, 'warn');
+        if (!current) return say(`no ${noun} here · ${keyName(bindings, 'create')} to add one`, 'warn');
         focus = 'expr';
         return;
       case 'parent':
@@ -429,7 +429,7 @@
     <button type="button" tabindex="-1" class="tab" class:active={kind === 'views'} onclick={() => switchKind('views')}>viewset</button>
     <button type="button" tabindex="-1" class="tab" class:active={kind === 'vars'} onclick={() => switchKind('vars')}>varset</button>
     <span class="spacer"></span>
-    <span class="dim hint">[ ] switch · l/h columns · ? keys · q back</span>
+    <span class="dim hint">{keyName(bindings, 'tabPrev')} {keyName(bindings, 'tabNext')} switch · {keyName(bindings, 'enter', 'parent')} columns · {keyName(bindings, 'help')} keys · {keyName(bindings, 'quit')} back</span>
   </header>
 
   <main>
@@ -441,7 +441,7 @@
           cursor={list.cursor}
           active={focus === 'list'}
           mark={markOf(list, 'd')}
-          empty={list.filter ? `no match for "${list.filter}"` : `no ${kind} · a to add`}
+          empty={list.filter ? `no match for "${list.filter}"` : `no ${kind} · ${keyName(bindings, 'create')} to add`}
         >
           {#snippet row(r)}
             <span class="name"><Highlight text={r.name} positions={r.positions} found={findPositions(list.find?.query ?? '', r.name)} /></span>
@@ -460,7 +460,7 @@
           cursor={expr.cursor}
           active={focus === 'expr'}
           mark={markOf(expr, 't')}
-          empty={current ? (expr.filter ? `no match for "${expr.filter}"` : 'empty · l, then a to add a tag') : ''}
+          empty={current ? (expr.filter ? `no match for "${expr.filter}"` : `empty · ${keyName(bindings, 'enter')}, then ${keyName(bindings, 'create')} to add a tag`) : ''}
         >
           {#snippet row(r)}
             <span class="op">{r.index === 0 ? ' ' : r.term.op}</span>

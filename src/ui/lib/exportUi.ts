@@ -1,6 +1,7 @@
 import { loadTheme } from '../../adapter/browser';
 import { saveText } from '../../adapter/download';
 import { EXPORT_FORMATS, exportView, type ExportFormat } from '../../core/export';
+import { keyName, type Bindings } from '../../core/keymap';
 import type { Model } from '../../core/model';
 import type { SortOptions } from '../../core/sort';
 import { plural } from '../../core/store';
@@ -11,11 +12,11 @@ export type Delivery = 'download' | 'copy';
 export type Say = (text: string, kind?: 'info' | 'warn' | 'error') => void;
 
 /** The format list (no text box: it's three items): Enter downloads, Shift+Enter copies. `names` is what's being exported (for the title). */
-export function pickExport(overlays: Overlays, names: string[], run: (format: ExportFormat, how: Delivery) => void) {
+export function pickExport(overlays: Overlays, bindings: Bindings, names: string[], run: (format: ExportFormat, how: Delivery) => void) {
   overlays.picker({
     title: names.length === 1 ? `export "${names[0]}"` : `export ${plural(names.length, 'view')}`,
     searchable: false,
-    hint: names.length === 1 ? 'j/k move · ↵ download file · S-↵ copy to clipboard · Esc cancel' : 'j/k move · ↵ download one file per view · Esc cancel',
+    hint: `${keyName(bindings, 'down', 'up')} move · ↵ ${names.length === 1 ? 'download file · S-↵ copy to clipboard' : 'download one file per view'} · ${keyName(bindings, 'escape')} cancel`,
     search: () =>
       EXPORT_FORMATS.map((f) => ({
         key: f.id,

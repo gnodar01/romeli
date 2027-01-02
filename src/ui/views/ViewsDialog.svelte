@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { KeyResolver, bindingsFor, type Action, type Bindings } from '../../core/keymap';
+  import { KeyResolver, bindingsFor, keyName, type Action, type Bindings } from '../../core/keymap';
   import type { Model } from '../../core/model';
   import { evaluatorOf } from '../../core/views/eval';
   import type { ViewDefs } from '../../core/views/types';
@@ -31,7 +31,7 @@
   const rows = $derived(filterByName(all, nav.filter));
 
   function exec(action: Action) {
-    if (nav.exec(action, { overlays, pageRows: pageRows(), onMiss: (q) => flash.say(`no match for "${q}"`, 'warn') })) return;
+    if (nav.exec(action, { overlays, bindings, pageRows: pageRows(), onMiss: (q) => flash.say(`no match for "${q}"`, 'warn') })) return;
     switch (action) {
       case 'open':
       case 'openClose': {
@@ -42,7 +42,7 @@
       case 'exportView': {
         const picked = defs.views.filter((d) => nav.targetKeys().includes(d.id));
         if (!picked.length) return;
-        return pickExport(overlays, picked.map((d) => d.name), (format, how) =>
+        return pickExport(overlays, bindings, picked.map((d) => d.name), (format, how) =>
           void runExport({ model, defs, views: picked, format, how, say: flash.say }),
         );
       }
@@ -80,7 +80,7 @@
       {#if flash.message}
         <span class="msg {flash.message.kind}">{flash.message.text}</span>
       {:else}
-        <span class="dim">↵ open · Space select · / find · f filter · E export · q close</span>
+        <span class="dim">{keyName(bindings, 'openClose')} open · {keyName(bindings, 'toggleSelect')} select · {keyName(bindings, 'find')} find · {keyName(bindings, 'filter')} filter · {keyName(bindings, 'exportView')} export · {keyName(bindings, 'quit')} close</span>
       {/if}
       <span class="spacer"></span>
       {#if nav.selectedCount}<span class="sel">sel {nav.selectedCount}</span>{/if}

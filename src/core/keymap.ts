@@ -323,6 +323,24 @@ export function inputAction(bindings: Bindings, e: KeyEventLike): InputAction | 
   return null;
 }
 
+/** A key sequence as shown in hints: '<C-w>' → 'C-w', '<Enter>' → '↵', '<S-Enter>' → 'S-↵', '<Space>' → 'Space', 'gg' → 'gg'. */
+export function formatKey(seq: string): string {
+  const toks = parseKeys(seq).map((t) => {
+    if (!t.startsWith('<')) return t;
+    const inner = t.slice(1, -1);
+    return inner.replace(/Enter$/, '↵');
+  });
+  return toks.some((t) => t.length > 1) ? toks.join(' ') : toks.join('');
+}
+
+/**
+ * Key names for hint text: the first binding of each action (not every alias), several joined with '/'
+ * (`keyName(b, 'down', 'up')` → 'j/k'). An unbound action shows as '–'.
+ */
+export function keyName(b: Partial<Bindings>, ...actions: Action[]): string {
+  return actions.map((a) => (b[a]?.[0] ? formatKey(b[a]![0]) : '–')).join('/');
+}
+
 /** Split '<C-u>gg' into ['<C-u>', 'g', 'g']. */
 export function parseKeys(seq: string): string[] {
   const out: string[] = [];

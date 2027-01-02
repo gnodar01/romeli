@@ -15,7 +15,7 @@
     type WindowInfo,
   } from '../../adapter/openMenu';
   import type { GroupInfo } from '../../adapter/openTarget';
-  import { KeyResolver, bindingsFor, type Action, type Bindings } from '../../core/keymap';
+  import { KeyResolver, bindingsFor, keyName, type Action, type Bindings } from '../../core/keymap';
   import { clearLineKey } from '../lib/inputKeys';
   import { KeyFeed } from '../lib/keys.svelte';
   import RowList from './RowList.svelte';
@@ -166,7 +166,7 @@
       {:else if editing}
         <span class="dim">↵ / Esc done typing</span>
       {:else}
-        <span class="dim">j/k move · Space choose · ↵ open · ⇧↵ open + focus · Esc cancel</span>
+        <span class="dim">{keyName(bindings, 'down', 'up')} move · {keyName(bindings, 'toggleSelect')} choose · {keyName(bindings, 'openClose')} open · {keyName(bindings, 'openNewClose')} open + focus · {keyName(bindings, 'escape')} cancel</span>
       {/if}
     </div>
   </div>
