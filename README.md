@@ -4,13 +4,515 @@
     <img alt="romeli" src="public/icons/romeli.svg" height="256px">
 </picture>
 
-A keyboard-driven Firefox and Chrome extension that manages your **native browser bookmarks** as
-[geekmarks-style hierarchical tags](https://dmitryfrank.com/projects/geekmarks/article), with a
-[yazi](https://yazi-rs.github.io/)-like Miller-column interface in the [Dracula](https://draculatheme.com) palette (fully themeable).
-No server: the browser's bookmark tree is the source of truth and its sync (Firefox Sync, Chrome sync) carries
-it everywhere. (Firefox and Chrome don't share bookmarks with each other.)
+Romeli is a keyboard-driven Firefox and Chrome extension that manages your **native browser bookmarks**.
 
-## How tags map onto bookmarks
+## Overview
+
+Romeli is essentially an alternative frontend interface for the bookmark manager that is native to Firefox or Chrome.
+It has no server and uses no external API.
+Since everything done in romeli is reflected in the browser's native bookmark manager, cross-device syncing is done through Firefox and Chrome's native sync mechanisms.
+Romeli is not however simply the native bookmark manager with a few extra keybindings for navigation. It introduces a number of additional features:
+* hierarchical tag system - a more robust tag system than commonly available
+* 100% keyboard-driven interface - fully customizable, allowing operations much quicker than with the mouse, including bulk operations
+* multiple customizable color themes - with several popular defaults (e.g. Dracula, Alucard, Gruvbox, Nord)
+* "romeli tabs" - tabs within romeli itself (not browser tabs), where each represents a different location in the bookmark tree
+* "romeli views" - filtered views, which are subsets of the full bookmark tree created via custom expressions using `AND`, `OR`, `NOT` operators
+* multiple export formats for views - export a "romeli view" in a variety of formats such as plain bookmarks importable into other browsers, a rich html matching the custom color scheme, GitHub-flavored markdown file
+* robust search and filter - search and filter by item name, tag name, and jump to location
+* session management - save and restore all browser tabs, including their assigned groups and tab containers
+
+It's worth taking some time understanding each of the features above in more detail.
+Although romeli is "just" a frontend for the browser's existing bookmark manager,
+it is able to utilize existing browser functionality to introduce entirely new features for viewing, browsing, and managing bookmarks.
+
+## Hierarchical Tags
+
+There are typically two levels of organization that bookmark managers provide.
+The first is simply the location of the bookmark item in the folder tree.
+For example "media/tech/news" contains bookmarks for media (things to watch, read or listen to),
+that are specifically related to technology, and that describe new developments.
+The second is the ability to associate an arbitrary number of tags to a bookmark item.
+For example tagging an item with "programming", "tutorial", "python".
+
+One of the standout features of Romeli is a somewhat unique take on tags.
+While Chrome does not have a feature to place tags on bookmarks, Firefox does allow simple tags.
+Further, Firefox does not provide an API giving browser extensions access for viewing, creating, or editing tags.
+For this reason romeli uses its own tag system.
+Romeli could, in theory, be very aggressive in the permissions it requests
+(e.g. use the "unlimitedStorage" permission with `storage.local`),
+and with it maintain a large list of custom tags, along with a map of them to their associated bookmarks.
+Instead however, it forgoes simple tags altogether, and implements hierarchical tags,
+by taking advantage of the simple fact that the native bookmark manager can have multiple copies of the same bookmark.
+
+The inspiration for hierarchical tags is heavily inspired by [geekmarks](https://dmitryfrank.com/projects/geekmarks/article).
+That link explains the rationale well.
+The short version is that if you have the same url bookmarked in multiple different spots in the bookmark tree,
+each path in the tree to the bookmark acts a tag for it,
+and further each sub-folder along a given path forms a hierarchy for that tag.
+
+For example a you may want to create a bookmark for a tutorial on python programming.
+Rather than tagging an item with "programming", "tutorials" and "python",
+you simply place that in the "programming/python/" sub-folder, and the "tutorials/" sub-folder.
+At a tag level, this makes sense.
+Having a tag of "python" typically implies "programming".
+Having a tag of "programming" does not imply "python".
+If you have a bookmark item about the actual animal, you may then place that under "snakes/python/".
+
+While the browser's native bookmark manager does allow for duplicate items,
+it does provide a good way to view different paths to the same item.
+Romeli does, and allows you to jump between them.
+
+<picture>
+    <img alt="romeli" src="public/images/multi_tags.png" height="256px">
+</picture>
+
+The picture above, on the right hand side has a list of tags.
+Each of them is both a location in the bookmark tree, and a hierarchical tag.
+Jumping between them (`g]` and `g[` by default) will place the view in the respective location in the bookmark tree.
+
+The first tag has a star next to it denoting it as the "primary tag".
+There is not much that's special about this.
+It is only the default location when you search for an item by name.
+
+## Interface
+
+Romeli uses a [Miller-column](https://en.wikipedia.org/wiki/Miller_columns) layout.
+Both the interface and default keybindings are heavily inspired by the terminal user interface (TUI) for file navigation called [yazi](https://yazi-rs.github.io/).
+Yazi itself utilizes vim-like keybindings.
+You do not have to be a terminal user, or have any familiarity with yazi or vim, to use romeli.
+They are just inspirations for the default keybindings and for UI/UX.
+
+The below screenshots showcase a subset of features of the romeli interface.
+
+<picture>
+    <img alt="romeli" src="public/images/interface1.png" height="256px">
+</picture>
+
+In the screenshot above, the typical three column layout can be seen.
+The middle column is the current location in the bookmark tree hierarchy.
+The highlighted item is the current selection.
+The term "cursor" is used to denote both the level of the hierarchy and the selected item.
+The left hand side of the top row is the location of the "cursor".
+The right hand side of the top row are the currently opened tabs (explained in detail below).
+The left column is the parent level and its items.
+The right column is information on the currently selected item including its name, URL, tags, and info such as date added.
+At the bottom, a small dialog can be seen with multiple sorting options.
+This dialog only appears when `,` is pressed (by default), but before the subsequent operation is pressed (e.g. `a` for "alphabetically" or `m` for "date modified").
+This is explained more in key sequences below.
+The very bottom row has "NOR" for "normal" mode (explained below), followed by the url of the current item.
+On the right hand side of the bottom row, is "/lobst" which is a search term that has been used for items matching that phrase (at the current level),
+followed by "[2/7]" which means the second item of the seven found by the search is selected.
+To the right of that is an "R", which is short for the toggleable "recursive view".
+This can be seen in the middle column, where all bookmark items at the current level and below in sub-folders can be seen.
+When "recursive view" is off, you have to actually enter the folders down to where the item is to see it.
+The next item is "alpha" which means the current sort option is "alphabetical".
+Finally "10/23" means the tenth item, of a total of 23 displayed items, is selected.
+
+<picture>
+    <img alt="romeli" src="public/images/interface2.png" height="256px">
+</picture>
+
+In the screenshot above, a search interface is shown.
+There are three global searches that can be performed.
+No matter the location of the "cursor" these search interfaces let you jump to any item matching the search phrase anywhere in the full bookmark tree.
+Searching by bookmark lets you fuzzy match against the titles of bookmarked items.
+Searching by tags lets you fuzzy match against hierarchical tags (folder paths).
+Searching by "jump", as in the screenshot, lets you fuzzy match against either.
+Pressing the `<Enter>` key will jump the cursor to the location of the matched item.
+
+<picture>
+    <img alt="romeli" src="public/images/interface2.png" height="256px">
+</picture>
+
+In the screenshot above, the edit dialog for a bookmark item is shown.
+This is where the name, url, or tags for a bookmarked item can be edited.
+
+<picture>
+    <img alt="romeli" src="public/images/interface4.png" height="256px">
+</picture>
+
+In the screenshot above, the "keys" dialog is shown.
+By pressing `?` (by default) in the main view, the list of assigned keybindings can be seen.
+
+<picture>
+    <img alt="romeli" src="public/images/adv_open.png" height="256px">
+</picture>
+
+In the screenshot above, the "open" dialog is shown.
+Normally selected bookmark items can be opened directly in the current tab.
+However by pressing `O` (by default), a more advance "open in..." dialog is shown.
+From there multiple options can be configured to open the selected items.
+In the screenshot the "new tab" option is selected.
+Rather than overwriting any active tabs, it will open a new tab for each of the selected items.
+There are two tabs open, other than romeli itself.
+The name of window selected to open the new tabs in is "WebGPU Samples".
+A new group is selected, given the name "graphics research".
+This will create a new tab group (a feature native to Firefox and Chrome to group related tabs), and associate new tabs with it.
+An existing tab container named "Work" is selected.
+This will open the tab group in the "Work" tab container (a feature native to Firefox only to isolate tab history, cookies, etc).
+
+<picture>
+    <img alt="romeli" src="public/images/create_bookmark.png" height="256px">
+</picture>
+
+In the screenshot above, the "new bookmark" dialog is shown.
+When navigating in the browser the "Bookmark current page" global shortcut can be triggered (whether romeli is open or closed).
+This will open up the dialog shown above to create a new bookmark.
+The default name is the name of the website, but can be edited.
+The default url is the current url, but can be edited.
+The "tags" section allow you to place multiple hierarchical tags (locations in the bookmark tree).
+Fuzzy finding tags, and tab-completion can be utilized to quickly enter as many tags as desired.
+Tags are comma separated.
+If the bookmark already exists, the currently assigned tags will be prefilled, and can be removed or added to.
+
+### Keyboard Driven
+
+Everything in romeli is done via keyboard.
+There are no mouse operations (with the exception of the extension settings page).
+Actions can be mapped to single key presses, or key sequences (pressing one key followed by another).
+Actions may have multiple keybindings mapped to them.
+All actions can have custom keybindings, configurable in the settings page.
+
+<picture>
+    <img alt="romeli" src="public/images/keybindings.png" height="256px">
+</picture>
+
+For example "Open in current tab" simply requires pressing `o` on a bookmark item.
+
+"Go to top-level tags" has `gh` next to it.
+When pressing `g`, a small dialog appears with a variety of subsequent key presses.
+
+<picture>
+    <img alt="romeli" src="public/images/g_dialog.png" height="256px">
+</picture>
+
+Pressing `h` will jump to the top-level tags (root of the bookmark tree).
+However pressing `]` will jump to a bookmark's next tag.
+
+The "Go to parent tag" has keybindings of `h <Left> <BS>`.
+The spaces between mean these are three different bindings for the same operation.
+You can simply press the `h` key, or the left arrow key, or the backspace key.
+They all do the same thing.
+
+Keybindings is stored in a JSON format, and can be imported/exported in the settings.
+
+<picture>
+    <img alt="romeli" src="public/images/keybindings_json.png" height="256px">
+</picture>
+
+### Modal
+
+Romeli is modal.
+This means that it has multiple modes (like vim, if you are familiar).
+The default mode is "normal".
+Most operations occur in "normal" mode - navigation, search, filter, jump, etc.
+
+There is a "visual" mode, `v` by default, for selecting multiple items.
+In this mode when you navigate up and down, items along the way are highlighted.
+When the escape key is pressed it leaves "visual" mode for "normal" or "select" mode.
+
+The "select" mode is just "normal" mode but when there are more than one items that have been selected
+via "visual" mode or by pressing the select key (`<space>` by default) on an item.
+
+There are operations in romeli that will let you perform actions on the currently selected item ("normal" mode)
+or on all selected items ("select" mode).
+These includes yank (i.e. copy), cut, and paste, allowing quick and easy moving and deleting of items.
+
+Operations can be undone/redone, so long as you don't quit romeli.
+
+## Color Themes
+
+All colors used throughout romeli can be customized in the settings.
+The font family, size, and row height are customizable as well.
+More than one font family can be provided, and the first one found for the given browser will be used.
+
+There are a few popular preset color palettes.
+
+The default color theme is based on the [dracula theme](https://draculatheme.com/), and is a dark theme.
+Alucard is a preset which the light variant of dracula.
+[Gruvbox](https://gruvbox.org/) and [Nord](https://www.nordtheme.com/) are also provided as presets.
+
+<picture>
+    <img alt="romeli" src="public/images/theme_switch.gif" height="256px">
+</picture>
+
+You are not limited to the presets, and can devise your own color palette.
+A handy visualization is provided in the settings which reflects and shows each of the palette color choices for visual feedback.
+
+The "palette" defines the base set of colors to use throughout the UI.
+Every visual element in romeli is given a "role".
+Examples of roles are "background", "text", "URLs", "row separator", etc.
+There are many more roles than there are colors in the palette.
+By default each role uses one of the palette colors.
+You are not limited to this.
+You can assign a role a different palette color, or assign it a completely custom color.
+
+<picture>
+    <img alt="romeli" src="public/images/palette.png" width="256px">
+</picture>
+
+<picture>
+    <img alt="romeli" src="public/images/roles.png" width="256px">
+</picture>
+
+The theme definition is stored in a JSON format, and can be imported/exported in the settings.
+
+<picture>
+    <img alt="romeli" src="public/images/theme_json.png" width="256px">
+</picture>
+
+## Romeli Tabs
+
+When navigating bookmarks, you may want to keep your cursor (the currently highlighted item within the current location of the bookmark tree) on an item,
+while also navigating to another part of the bookmark tree.
+Romeli lets you create an arbitrary number of "romeli tabs".
+These are tabs within the romeli UI itself, and have nothing to do with tabs in your browser window.
+
+The screenshots below show three romeli tabs open at different locations of the bookmark tree.
+
+<picture>
+    <img alt="romeli" src="public/images/tab1.png" width="256px">
+</picture>
+
+<picture>
+    <img alt="romeli" src="public/images/tab2.png" width="256px">
+</picture>
+
+<picture>
+    <img alt="romeli" src="public/images/tab3.png" width="256px">
+</picture>
+
+By default, tabs can be navigated by pressing `]` to go right, `[` to go left.
+By default, tabs can be moved by pressing `}` to move a tab right, and `{` to move it left.
+
+## Romeli Views
+
+Romeli allows arbitrary views on the full bookmark tree.
+
+Typically in tag systems you are able to retrieve all items with a given tag.
+That's sort of the whole point of tags.
+
+The screenshot below shows filtering for the "graphics" tag using Firefox's native bookmark manager.
+
+<picture>
+    <img alt="romeli" src="public/images/native_tags.png" width="256px">
+</picture>
+
+Firefox is quite limited in retrieving items by tags, even compared to other simple (non-hierarchical) tag systems.
+In other tag systems you can typically filter by some *logical combination* of tags.
+
+For instance you may want all tags matching the following logical expression:
+
+```
+"programming" AND ("graphics" OR "gaming") AND NOT "art"
+```
+
+What the expression above says is to retrieve all items tagged with both "programming" and "graphics",
+along with items tagged with both "programming" and "gaming",
+with any items tagged with "art" filtered out.
+
+In romeli, this can be achieved using the view editor, which is entered by pressing `k` (by default) in the main view.
+The view editor has two tabs, the "varset" (set of variables), and the "viewset" (set of views).
+The difference between variables and view is explained briefly.
+Each tab in the view editor has two columns.
+The left column is the list of variables or views.
+The right column is the list of tags and the logical operators being performed on them, for the currently selected variable or view on the left.
+
+<picture>
+    <img alt="romeli" src="public/images/varset.png" width="256px">
+</picture>
+
+When entering the "varset" tab, the left hand column is focused.
+The left hand column are the "vars" (variables).
+By default `a` can be used to create a new variable.
+The variable is given a name, which moves focus to the right hand side column, which is the "tagsexpr" (tags expression), for that variable.
+
+The navigation keys for left and right can be used to move between the left and right columns.
+The navigation keys for up and down can be used to select one of the "vars" when the left column is focused,
+and tags of the "tagsexpr" (for the selected variable) when the right column is focused.
+
+The tags expression consists simply of a list of hierarchical tabs.
+Pressing the key for "add" will add new ones by bringing up a fuzzy search menu.
+To the immediate left of each tag is an optional `!` symbol, which by default is toggled on and off by pressing `!` (`<Shift>-1`).
+To the far left of the second and subsequently added tags is one of three symbols: `+`, `&`, `^`, which can be cycled through by pressing `~`, by default.
+
+Each symbol stands for a logical operator:
+
+
+| Symbol | Logical Operator |
+|---|---|
+| `!` | "NOT" |
+| `+` | "OR" |
+| `&` | "AND" |
+| `^` | "XOR" |
+
+Where "XOR" means "exclusive or".
+
+In the screenshot above, the variable "game_graphics_programming" is selected, and its tags expression is `programming/graphics + programming/gaming`.
+That expression will cause romeli to match for bookmarks appearing in either or both of `programming/graphics` and `programming/gaming` (i.e. the union of them).
+If instead the `&` operator was used, only items appearing in exactly both of `programming/graphics` and `programming/gaming` would be returned (i.e. the intersection).
+If instead the `^` operator was used, items appearing exclusively in only `programming/graphics` or `programming/gaming`, but not both, would be returned.
+
+<picture>
+    <img alt="romeli" src="public/images/viewset.png" width="256px">
+</picture>
+
+The screenshot above shows the "viewset" tab.
+The "viewset" tab is nearly identical to the "varset" tab.
+The left hand column is the "views" column, i.e. the list of views.
+The right hand column is the "varsexpr" (vars expressions).
+
+In the "views" column, the view "game_programming" is selected, and its associated "varsepxr" is shown on the right.
+The "varsexpr" consists of the tag `media/art`.
+Note the presence of the `!` symbol immediately to the left of it.
+This will match all bookmark items in the entire tree that are **not** in `media/art`.
+Below that is not a tag, but rather the name of the variable from the "varset" screenshot previously discussed, "game_graphics_programming".
+The "varsexpr" consists of tags, and variables. Variables are denoted with a special color and surrounded by curly braces: `{...}`.
+
+So in summary the difference between "viewset" and "varset" is that variables are defined in the "varset" and used in the "viewset".
+Otherwise, the "viewset" and "varset" are fairly identical.
+They use the same operators and keybindings.
+
+There are two reasons for the existence of variables.
+The first is that variables defined in the "varset" can be reused in any amount of views.
+The second is that the use of variables acts as the grouping mechanism.
+
+Using the example expression previously:
+
+```
+"programming" AND ("graphics" OR "gaming") AND NOT "art"
+```
+
+The parenthesis act as the grouping mechanism. Without parenthesis the expression becomes:
+
+```
+"programming" AND "graphics" OR "gaming" AND NOT "art"
+```
+
+That is an entirely different set of results, and depends on whether "AND" binds tighter or equivalently to "OR", and the evaluation order (e.g. left-to-right).
+
+In romeli, there are no parenthesis, so to achieve the same result, the stuff that would normally be in `(...)` is instead put in a variable:
+
+```
+[vars]
+
+game_graphics_programming :=
+    programming/graphics/
+  + programming/gaming/
+
+[views]
+
+game_programming :=
+    !media/art/
+  & {game_graphics_programming}
+```
+
+The above is the Domain Specific Language (DSL) that romeli uses to represent varsets and viewsets.
+It's fairly straight forward and looks similar to how it appears in the UI.
+All variables and their "tagsexpr" go under `[vars]`.
+All views and their "varsexpr" go under `[views]`.
+
+The above DSL is the same as this logical expression:
+
+```
+NOT "media/art" AND ("programming/graphics" OR "programming/gaming")
+```
+
+What this results in is any bookmark that appears in either "programming/graphics" or "programming/gaming" or both, so long as they are not also in "media/art".
+
+All views and variables, along with their expressions, made in the UI are available for import/export in the settings, in the DSL mentioned above.
+They can also be edited in the settings, and the UI will reflect it (so long as the syntax is valid).
+
+<picture>
+    <img alt="romeli" src="public/images/views_dsl.png" width="256px">
+</picture>
+
+All views defined in the view editor are available in the main view to select.
+By default pressing `T` will show the list of views defined.
+
+<picture>
+    <img alt="romeli" src="public/images/views_tab_select.png" width="256px">
+</picture>
+
+Selecting one and pressing `<Enter>` will evaluate the logical expression, and open a new romeli tab with only the subtree matching the expression.
+
+<picture>
+    <img alt="romeli" src="public/images/views_tab_display.png" width="256px">
+</picture>
+
+### View Exports
+
+Views are exportable.
+In either the view selection menu, or in a view tab, pressing `E` (by default) will show an export dialog.
+The dialog shows different export formats to choose from.
+
+<picture>
+    <img alt="romeli" src="public/images/views_export_dialog.png" width="256px">
+</picture>
+
+The "importable bookmarks" option is a very simple (unstyled) `.html` file.
+The reason this is "importable" is because both Firefox and Chrome have an option to "Import Bookmarks from HTML...".
+Selecting this file will import the bookmarks, whether romeli is present or not.
+Note that in Firefox, this is different than the "Restore" option, which expects a json, and replaces any bookmarks you already have.
+
+The "markdown" option results in a `.md` file that uses GitHub-flavored markdown.
+The reason for use GitHub-flavored markdown is it allows for a table of contents at the top.
+
+The "web page" option results in a single `.html` file.
+The single file consists of html, a romeli-formatted `json` embedded within which enumerates all bookmark folders, items, and color settings, and a small amount of javascript.
+The javascript is only to toggle between a collapsed view and expanded view when the html is rendered.
+The javascript is a progressive enhancement, so if using the html file with javascript disabled (e.g. in an email) the buttons will not render, but the contents will in expanded form.
+Since the colors are included in the `json` embedded in the `.html` file, the rendered file will match your custom color scheme.
+Simply drag and drop the `.html` file in a browser or other application capable of rendering simple html.
+
+The screenshot below is the "game_programming" view from above, exported as a "web page", with the default dracula theme set.
+
+<picture>
+    <img alt="romeli" src="public/images/views_export_dialog.png" width="256px">
+</picture>
+
+Only views can be exported, however there is nothing stopping you from creating a view that includes all of your bookmarks.
+
+### Session Management
+
+On top of bookmarking the current site, romeli allows for bookmarking *all browser tabs* in the currently active browser window.
+This is called a session.
+By default the session name is a time stamp in `YYYY-MM-DD-HHmm` format, however it can be edited to be whatever so long as its unique.
+Extra tags can be provided if desired.
+Any items already bookmarked elsewhere will simply be given the extra session and optional extra tags.
+
+<picture>
+    <img alt="romeli" src="public/images/create_session.png" width="256px">
+</picture>
+
+Sessions are special in romeli.
+Firstly, they are placed in a top level "sessions/" folder at the top level of the bookmark tree.
+Each session is "sessions/<session_name>".
+Secondly, not only are the browser tabs in the active window captured, but also their associated tab groups and, if using Firefox, tab containers.
+Inside the created session folder are sub folders named: `_container_<container_name>` and `_group_<group_name>`.
+Items in a window that are not associated with a tab container or group are just placed in the session folder.
+Items associated with a group and/or container are placed within the respective `_group` and/or `_container` sub-folder.
+
+<picture>
+    <img alt="romeli" src="public/images/sessions.png" width="256px">
+</picture>
+
+Opening a session is also special.
+When navigating to `sessions/<session_name>` in romeli, and selecting a session folder, `O` (by default) can be pressed to show the "open in..." dialog.
+If the default selections are used, the session will be completely restored to its original state.
+A new browser window will be created, each item in the session will be assigned a new browser tab, and that browser tab will be put under its respective group and/or container.
+If other options are chosen, it will override the default function.
+For instance all tabs in the session can be assigned to a new group or existing container.
+
+<picture>
+    <img alt="romeli" src="public/images/open_session.png" width="256px">
+</picture>
+
+Sessions can be created and edited manually in romeli itself, rather than the assigned "save session" global hotkey.
+
+## Extra
+
+### How tags map onto bookmarks
 
 Firefox [standardizes](https://support.mozilla.org/en-US/kb/bookmarks-firefox) a set of special bookmark folders.
 The *Bookmarks Menu* folder contains items that appear in the top level of the Bookmarks menu bar.
@@ -26,45 +528,39 @@ romeli treats *Other Bookmarks* as the top level. So a tag like `linux/terminal`
 In Firefox *Bookmarks Menu* and *Bookmarks Toolbar* show up at the top level as `menu/` and `toolbar/` with special indicators next to them.
 In Chrome *Bookmarks Bar* shows up as `toolbar/` at the top level with a special indicator next to it.
 
-When you save a new url with romeli, you assign it a list of tags, which map to the corresponding location in the native bookmakrs.
+When you save a new url with romeli, you assign it a list of tags, which map to the corresponding location in the native bookmarks.
 Tagging as `linux/terminal/` and `menu/` will create a native bookmark in `Other Bookmarks/linux/terminal/` and a copy in `Bookmarks Menu/`.
 The first item in the list is special, and is considered the primary tag, having a star indicator next to it.
 The only real relevancy for that is when you search for an item its primary tag location is the one that shows up, with the others filtered out to avoid cluttering the search results.
 
 Untagged items show up directly in *Other Bookmarks*, at the top level, i.e. (`/`).
 
-Some things to note:
-* WebExtensions cannot access Firefox's built-in tags, so romeli tags do not map to browser-native tags.
-  Instead, romeli tags are just real folder locations in native bookmarks.
-* Tag order defaults to copy age (oldest = primary).
-  Reorders done in romeli (`e`) are stored in `storage.sync` (only for items whose order differs),
-  keyed by URL and tag *path*, so it syncs too.
-* Deleting the primary copy makes the next tag primary automatically.
-* Redundancy is collapsed geekmarks-style: adding `linux/terminal/` replaces `linux/`; adding `linux/` when
-  `linux/terminal/` exists is a no-op with a warning.
-* Edits made in the browser's own bookmark manager win: romeli listens to bookmark events and rebuilds.
+### Detailed Usage
 
-## Usage
+The following are the defaults, but note all actions are remappable in settings.
+
+The following are Global shortcuts. They can be used whether romeli is open or not.
 
 | Shortcut | |
 |---|---|
-| `Ctrl+Shift+M` (macOS) · `Alt+Shift+M` | Open the browser (also the toolbar button); if the current page is bookmarked, jump to its primary tag |
+| `Ctrl+Shift+M` (macOS) · `Alt+Shift+M` | Open romeli; if the current page is bookmarked, jump to its primary tag |
 | `Ctrl+Shift+B` (macOS) · `Alt+Shift+B` | Bookmark the current page (opens edit mode if already bookmarked) |
-| `Ctrl+Shift+W` (macOS) · `Alt+Shift+W` | Save this window's tabs as a [session](#sessions) |
+| `Ctrl+Shift+W` (macOS) · `Alt+Shift+W` | Save this window's tabs as a session |
 
-The browser picks the macOS or Windows/Linux default automatically on install. In Firefox, change them in romeli's
-settings page (press *record*, then the combination) or `about:addons → ⚙ → Manage Extension Shortcuts`. Chrome
-doesn't let extensions change their own shortcuts: use `chrome://extensions/shortcuts` (linked from the settings page).
+In Firefox, change them in romeli's settings page (press *record*, then the combination) or `about:addons → ⚙ → Manage Extension Shortcuts`.
+Chrome doesn't let extensions change their own shortcuts: use `chrome://extensions/shortcuts` (linked from the settings page).
+
+The rest of the keybindings are configurable within romeli settings, and used withing the romeli interface.
 
 **Bookmark form** (create/edit): `Enter` / `Shift+Enter` cycle name → url → tags, `⌘Enter` (macOS) or
 `Ctrl+Enter` saves, `Esc` cancels. In the tags field `Tab` accepts a completion, `↑/↓` or `C-n/C-p` cycle,
-`,` starts the next tag, `C-w` deletes back one level (`Tab` and `C-w` are remappable: *complete*, *deleteBack*). Unknown tags are offered as `+ create … [new]`.
+`,` starts the next tag, `C-w` deletes back one level (`Tab` and `C-w` are remappable: *complete*, *deleteBack*).
+Unknown tags are offered as `+ create … [new]`.
 
-### Open in… (`O`)
+#### Open in… (`O`)
 
-One flat menu, no dialog after it. `j`/`k` (or the arrows) move, `Space` chooses, `Enter` opens and keeps romeli in front,
-`Shift+Enter` opens, focuses the page and closes romeli, `Esc` cancels. The highlighted row is purple and chosen rows are
-yellow with the bar on the left, like selections in the browser.
+`j`/`k` (or the arrows) move, `Space` chooses, `Enter` opens and keeps romeli in front,
+`Shift+Enter` opens, focuses the page and closes romeli, `Esc` cancels.
 
 1. **Open in** (choose one): for one item *current tab* / *new tab* (the default) / *new window*; for several (a selection,
    or a tag's items) *current window* (the default, as new tabs) / *new window*.
@@ -73,12 +569,11 @@ yellow with the bar on the left, like selections in the browser.
    `Space` edits again. `Space` on a chosen group clears it. An empty name opens without a group.
 3. **Container** (Firefox only, zero or one): *no container* (the default) or one of your containers. Romeli never creates one.
 
-Choices adjust each other rather than failing: a group or container needs a tab of its own (so *current tab* becomes
+Choices adjust each other when contradictory: a group or container needs a tab of its own (so *current tab* becomes
 *new tab*), and a group belongs to one window (so *new window* drops an existing group and greys them out; a *new group…*
-still works). Without a normal browser window left, the pages open in a new one. The old plain "new tab, stay in
-romeli" is the `openNew` action, unbound by default.
+still works). Without a normal browser window left, the pages open in a new one.
 
-### Sessions
+#### Sessions
 
 `Ctrl+Shift+W` (macOS) / `Alt+Shift+W` saves the tabs of the window you were in as bookmarks. Every session lives
 under the top-level `sessions/` tag, and `gs` jumps there. The form has a *session* name, prefilled with the date and time
@@ -93,7 +588,7 @@ the session tag instead.
 
 A tab in a tab group, or in a Firefox container, is saved under a reserved sub-tag of the session:
 `sessions/foo/_group_work`, `sessions/foo/_container_Shopping` (`,` and `/` in names become `;` and `|`; an untitled group is
-`_group_untitled`). Plain tabs sit directly in `sessions/foo`. They are ordinary tags, drawn in their own colour.
+`_group_untitled`). Plain tabs sit directly in `sessions/foo`. They are ordinary tags, drawn in their own color.
 
 Anything inside `sessions/` behaves as a session, whatever its name; `sessions/` itself doesn't, and neither does a
 `sessions` folder anywhere else. Opening one (`O`, `Shift+Enter`, or `o`/`Enter` on a selection inside it) reopens
@@ -101,12 +596,12 @@ everything under it, sub-tags included, **in a fresh window**, in the order the 
 (tabs sharing a name share one new group) and each container tab back in its container (Firefox; a container that no
 longer exists is skipped with a warning). In the `O` menu *new window* is preselected; choosing anything else (the
 current window, a group, a container) opens the pages the plain way and ignores the markers. Opening a single item on
-its own never uses them. Group colours and collapsed state aren't saved.
+its own never uses them. Group colors and collapsed state aren't saved.
 
 Chrome needs the `tabs` permission for this (to read the other tabs' addresses and titles), which adds a "read your
 browsing history" line to its install prompt.
 
-### Browser keys (all remappable in settings)
+#### Browser keys (all remappable in settings)
 
 | Keys | Action |
 |---|---|
@@ -150,7 +645,7 @@ theme: one line per action, and actions left out keep their defaults. ⌥ keys a
 (`<A-k>`, not macOS's `˚`), so they mean the same everywhere. Applying warns about keys unlikely to work on this OS:
 ⌘ keys (`<D-…>`) off macOS, and Ctrl keys Firefox and Chrome keep for themselves on Windows/Linux (`C-w`, `C-t`…).
 
-### Views
+#### Views
 
 A **view** is a saved filter over your tags, opened as a read-only romeli tab. It's a boolean expression of tags
 and **vars**; a var is an expression of tags only, and the only way to group (there are no parentheses):
@@ -179,7 +674,7 @@ scripting langs := tech/languages/ & !{compiled_langs}
 - Views are stored on this device only (`storage.local`, no size limits). Settings → *views* has them as text
   (the format above) for backup and sharing.
 
-### Exporting a view
+#### Exporting a view
 
 `E` in a view tab (or in the `T` dialog, on the cursor's view or the selected ones) asks for a format: `Enter`
 downloads a file, `Shift+Enter` copies it to the clipboard. Settings → *export a view* does the same. Tags and
@@ -201,7 +696,7 @@ under each of them. A view that matches nothing exports nothing.
 Only `http(s)` and `ftp` bookmarks are linked on the pages (so no `javascript:` links); the session marker tags
 (`_group_…`, `_container_…`) are folded into their session in markdown and the page, and kept in the bookmarks file.
 
-### Theme
+#### Theme
 
 Settings → *theme*. The palette (13 colors, Dracula by default) drives about 50 semantic roles (selection, tags,
 cursor lines, mode pills, marks, badges…). Point any role at another palette color (`purple`) or at a fixed CSS
@@ -255,7 +750,7 @@ drives the real extension on real bookmarks (`harness/real-chrome.mjs`); install
   offers to merge such duplicates, keeping the oldest copy (undoable with `u`); the settings page has a *merge* button.
 * The browsers also allow two folders with the same name side by side (importing a bookmarks file into a profile
   that already has those folders does it). romeli shows them as one tag holding both folders' contents, so nothing
-  locks up; the same launch prompt offers to merge them into the first folder (subfolders merge in turn, undoable
+  locks up; the same launch prompt offers to merge them into the first folder (sub-folders merge in turn, undoable
   with `u`), and the settings page has a *merge* button. Declining only changes how it is stored, not what you see.
 * Favicons: Firefox doesn't expose its icon cache, so romeli captures them from your tabs (when you bookmark or
   visit a bookmarked page). Chrome serves its cached icons directly. Nothing is fetched from the network.

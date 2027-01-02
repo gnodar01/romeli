@@ -5,6 +5,14 @@ through a keyboard-only, yazi-like Miller-column UI (Dracula by default, fully t
 tree is the source of truth, and its sync carries it. The README has the user-facing keymap and the mapping rules.
 One codebase builds both: `TARGET=firefox|chrome` picks the platform at build time (`dist/firefox`, `dist/chrome`).
 
+## README
+
+Claude can only edit the following sections in README.md: `## Extra`, `## Development`, and `## Notes`.
+It may create new second-level header sections.
+It may not edit or create sections above `## Extra`.
+Sections above `## Extra` must be written by a human.
+Claude may however offer *suggestions* for edits there.
+
 ## Commands
 
 ```sh
